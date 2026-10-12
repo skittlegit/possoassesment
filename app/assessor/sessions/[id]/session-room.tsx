@@ -1,0 +1,202 @@
+"use client";
+
+import { Captions, Check, Mic, MicOff, MonitorUp, PhoneOff, Video } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { mmss, useElapsed } from "@/components/player";
+import { useApp } from "@/components/providers";
+import { RubricBlock } from "@/components/rubric";
+import { Avatar, Badge, Button, cn, Modal, PageHeader, Panel, Tabs, Textarea } from "@/components/ui";
+import { COMPETENCIES, SESSIONS, type CompetencyId } from "@/lib/data";
+
+const GUIDE: [string, string, string[], boolean][] = [
+  ["Leading People", "Tell me about a time you had to deal with someone in your team who was not performing.", ["What did you say to them?", "How did they react?", "What happened afterwards?"], true],
+  ["Drive for Results", "Describe a target you were at risk of missing. What did you do?", ["What obstacles did you face?", "What was your personal contribution?"], false],
+  ["Strategic Thinking", "Tell me about a time you changed a process because of where the business was heading.", ["How did you spot the need?", "Who did you involve?"], false],
+  ["Adaptability & Change", "Describe a time a plan changed at the last minute.", ["How did you feel?", "What did you do first?"], false],
+];
+
+const NOTES: [string, string, string][] = [
+  ["03:10", "LP", "Situation: supervisor with rework up, missed briefings. Recent (Jun 2026)."],
+  ["06:45", "LP", "Held private conversation, used data, asked open question about what changed."],
+  ["11:20", "LP", "Agreed flexible shift for 4 weeks + weekly check-in. Rework back to baseline in 6 weeks."],
+  ["15:02", "DR", "Moved to results example: monthly dispatch target during monsoon."],
+];
+
+function Tile({ initials, name, muted, speaking, big }: { initials: string; name: string; muted?: boolean; speaking?: boolean; big?: boolean }) {
+  return (
+    <div className={cn("relative grid place-items-center rounded-lg bg-zinc-900", big && "row-span-2", speaking && "ring-2 ring-violet-400")}>
+      <Avatar initials={initials} size={big ? "xl" : "lg"} className="from-zinc-700 to-zinc-800 text-zinc-100 ring-white/10" />
+      <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded bg-black/60 px-1.5 py-0.5 text-[11.5px] text-white">
+        {muted ? <MicOff className="size-3" /> : <Mic className="size-3" />} {name}
+      </span>
+    </div>
+  );
+}
+
+export function SessionRoom({ id }: { id: string }) {
+  const s = SESSIONS.find((x) => x.id === id)!;
+  const router = useRouter();
+  const { toast } = useApp();
+  const secs = useElapsed(1122);
+  const done = s.state === "done";
+  const [tab, setTab] = useState<"guide" | "notes" | "score">(done ? "score" : "guide");
+  const [end, setEnd] = useState(false);
+  const [sc, setSc] = useState<Record<string, number | null>>({ LP: 4, DR: null, ST: null, AC: null });
+  const ini = s.p.split(" ").map((x) => x[0]).join("");
+
+  return (
+    <>
+      <PageHeader
+        crumbs={[{ label: "Sessions", href: "/assessor/sessions" }, { label: `${s.p} · ${s.tool}` }]}
+        title={`${s.tool} · ${s.p}`}
+        meta={
+          <>
+            {done ? <Badge tone="ok">Completed</Badge> : <Badge tone="bad" dot>Recording</Badge>}
+            <span>
+              {s.day}, {s.t} IST
+            </span>
+            <span>{s.with}</span>
+            <span className="font-mono text-xs">{s.pid}</span>
+          </>
+        }
+      />
+      <Panel className="grid overflow-hidden lg:h-[calc(100vh-250px)] lg:min-h-[580px] lg:grid-cols-[minmax(0,1.3fr)_minmax(360px,1fr)]">
+        <div className="flex min-h-0 flex-col bg-zinc-950 p-3">
+          <div className="mb-3 flex items-center gap-3 px-1 text-white">
+            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-400">{done ? "Recording · 52:10" : "Live"}</span>
+            <span className="tabular ml-auto rounded bg-white/10 px-2 py-0.5 font-mono text-[12.5px]">{done ? "52:10" : mmss(secs)}</span>
+          </div>
+          <div className="grid min-h-72 flex-1 grid-cols-[2fr_1fr] grid-rows-2 gap-2">
+            <Tile initials={ini} name={s.p} speaking big />
+            <Tile initials="MI" name="You" />
+            <Tile initials="RK" name="Rahul Khanna" muted />
+          </div>
+          {!done && (
+            <div className="flex justify-center gap-2 py-3">
+              {[
+                [Mic, "Mute"],
+                [Video, "Camera"],
+                [MonitorUp, "Share"],
+              ].map(([I, l]) => {
+                const Icon = I as typeof Mic;
+                return (
+                  <button key={l as string} title={l as string} className="grid size-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20">
+                    <Icon className="size-4" />
+                  </button>
+                );
+              })}
+              <button title="Captions" onClick={() => toast("Live captions on")} className="grid size-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20">
+                <Captions className="size-4" />
+              </button>
+              <button title="End session" onClick={() => setEnd(true)} className="grid h-10 w-14 place-items-center rounded-full bg-red-600 text-white hover:bg-red-500">
+                <PhoneOff className="size-4" />
+              </button>
+            </div>
+          )}
+          <div className="mt-auto rounded-md bg-white/5 px-3 py-2.5 text-[13px] leading-relaxed text-zinc-300">
+            <span className="font-mono text-[10.5px] uppercase tracking-wider text-violet-300">Transcript · </span>…so I sat down with him after the shift and showed him the rework numbers. I asked what had changed at home, and he told me his father had been unwell…
+          </div>
+        </div>
+
+        <div className="flex min-h-0 flex-col">
+          <div className="px-4 pt-2">
+            <Tabs
+              className="mb-0"
+              value={tab}
+              onChange={setTab}
+              options={[
+                { value: "guide", label: "Interview guide" },
+                { value: "notes", label: "Notes" },
+                { value: "score", label: "Score" },
+              ]}
+            />
+          </div>
+          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto bg-zinc-50/60 p-4">
+            {tab === "guide" &&
+              GUIDE.map(([c, q, probes, asked], i) => (
+                <Panel key={c} className="p-4">
+                  <div className="flex items-center gap-2">
+                    {asked ? (
+                      <Badge tone="ok">
+                        <Check className="size-3" /> Asked
+                      </Badge>
+                    ) : (
+                      <span className="font-mono text-[11px] text-zinc-400">Q{i + 1}</span>
+                    )}
+                    <h4 className="text-[13.5px] font-semibold">{c}</h4>
+                  </div>
+                  <p className="mt-2 text-[14px] leading-relaxed">{q}</p>
+                  <ul className="mt-2 flex flex-col gap-1 text-[13px] text-zinc-500">
+                    {probes.map((p) => (
+                      <li key={p}>— {p}</li>
+                    ))}
+                  </ul>
+                </Panel>
+              ))}
+            {tab === "notes" && (
+              <>
+                <Panel className="divide-y divide-zinc-100">
+                  {NOTES.map(([t, c, n]) => (
+                    <div key={t} className="grid grid-cols-[48px_1fr] gap-3 px-4 py-2.5 text-[13.5px] leading-relaxed">
+                      <span className="tabular pt-0.5 font-mono text-xs text-zinc-400">{t}</span>
+                      <div>
+                        <span className="mr-1.5 rounded bg-zinc-100 px-1 font-mono text-[11px] text-zinc-600">{c}</span>
+                        {n}
+                      </div>
+                    </div>
+                  ))}
+                </Panel>
+                <Textarea rows={3} placeholder="Type a note — it's stamped with the recording time" />
+                <div className="flex flex-wrap gap-1.5">
+                  {COMPETENCIES.map((c) => (
+                    <Button key={c.id} size="xs" onClick={() => toast(`Tagged ${c.name}`)}>
+                      {c.id}
+                    </Button>
+                  ))}
+                  <Button size="xs" variant="primary" className="ml-auto" onClick={() => toast(`Note added at ${mmss(secs)}`)}>
+                    Add note
+                  </Button>
+                </div>
+              </>
+            )}
+            {tab === "score" && (
+              <>
+                {(["LP", "DR", "ST", "AC"] as CompetencyId[]).map((c) => (
+                  <RubricBlock key={c} cid={c} compact value={sc[c]} onChange={(v) => setSc((x) => ({ ...x, [c]: v }))} />
+                ))}
+                <Button variant="primary" onClick={() => toast("Session scores submitted")}>
+                  Submit scores
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
+      </Panel>
+
+      <Modal
+        open={end}
+        onClose={() => setEnd(false)}
+        title="End the session?"
+        description={`The recording and transcript attach to ${s.p}'s record. You can finish scoring afterwards.`}
+        width={440}
+        footer={
+          <>
+            <Button onClick={() => setEnd(false)}>Cancel</Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                router.push("/assessor/sessions");
+                toast("Session ended. Recording saved.");
+              }}
+            >
+              End session
+            </Button>
+          </>
+        }
+      >
+        <p className="text-[13.5px] text-zinc-600">Participants are told when recording stops.</p>
+      </Modal>
+    </>
+  );
+}

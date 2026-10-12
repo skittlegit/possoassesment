@@ -1,0 +1,256 @@
+"use client";
+
+import { ArrowRight, Check, Download, FileSpreadsheet, MoreHorizontal, Plus, Search, Send, Tag, Upload } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ParticipantStatus } from "@/components/domain";
+import { useApp } from "@/components/providers";
+import { Avatar, Badge, Button, cn, IconButton, Input, Modal, Panel, Progress, RowLink, Select, Table, Td, Th, Tr } from "@/components/ui";
+import { ROSTERS } from "@/lib/org";
+
+function BulkUpload({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { toast } = useApp();
+  const [step, setStep] = useState(1);
+  const close = () => {
+    onClose();
+    setTimeout(() => setStep(1), 200);
+  };
+  return (
+    <Modal
+      open={open}
+      onClose={close}
+      title="Import participants"
+      description={["Upload a file", "Match columns to fields", "Fix problems before importing", "Done"][step - 1]}
+      width={680}
+      footer={
+        step < 4 ? (
+          <>
+            <Button onClick={() => (step === 1 ? close() : setStep(step - 1))}>{step === 1 ? "Cancel" : "Back"}</Button>
+            <Button variant="primary" onClick={() => setStep(step + 1)}>
+              {["", "Continue", "Validate", "Import 31 participants"][step]}
+            </Button>
+          </>
+        ) : (
+          <Button
+            variant="primary"
+            onClick={() => {
+              close();
+              toast("Import complete");
+            }}
+          >
+            Done
+          </Button>
+        )
+      }
+    >
+      <div className="mb-5 flex gap-1.5">
+        {[1, 2, 3, 4].map((n) => (
+          <span key={n} className={cn("h-1 flex-1 rounded-full", n <= step ? "bg-accent" : "bg-zinc-200")} />
+        ))}
+      </div>
+      {step === 1 && (
+        <>
+          <div className="rounded-lg border-2 border-dashed border-zinc-200 bg-zinc-50/50 p-8 text-center">
+            <Upload className="mx-auto size-5 text-zinc-400" />
+            <p className="mt-2 font-medium">Drop a CSV or Excel file</p>
+            <p className="text-[13px] text-zinc-500">or browse · download the template</p>
+          </div>
+          <div className="mt-4 flex items-center gap-3 rounded-lg border border-zinc-200 px-3.5 py-3">
+            <FileSpreadsheet className="size-5 text-emerald-600" />
+            <div className="flex-1">
+              <div className="text-[13.5px] font-medium">cohort4_participants.csv</div>
+              <div className="text-xs text-zinc-500">32 rows · 7 columns</div>
+            </div>
+            <Badge tone="ok">Ready</Badge>
+          </div>
+        </>
+      )}
+      {step === 2 && (
+        <div className="divide-y divide-zinc-100">
+          {[
+            ["Employee Name", "Full name", true],
+            ["Official Email", "Email", true],
+            ["Dept", "Function", true],
+            ["Base Location", "Location", true],
+            ["Grade", "Level", false],
+            ["Mobile", "Phone (SMS reminders)", true],
+            ["Manager Email", "360 manager rater", false],
+          ].map(([a, b, ok]) => (
+            <div key={a as string} className="grid grid-cols-[1fr_20px_1fr_80px] items-center gap-3 py-2">
+              <span className="font-mono text-[12.5px]">{a}</span>
+              <ArrowRight className="size-3.5 text-zinc-400" />
+              <Select defaultValue={b as string}>
+                <option>{b}</option>
+                <option>Don&apos;t import</option>
+              </Select>
+              {ok ? <Badge tone="ok">Matched</Badge> : <Badge tone="warn">Review</Badge>}
+            </div>
+          ))}
+        </div>
+      )}
+      {step === 3 && (
+        <>
+          <div className="mb-4 flex flex-wrap gap-2">
+            <Badge tone="ok" dot>
+              30 valid
+            </Badge>
+            <Badge tone="bad" dot>
+              2 need fixing
+            </Badge>
+            <Badge tone="outline">1 duplicate skipped</Badge>
+          </div>
+          <div className="divide-y divide-zinc-100 rounded-lg border border-zinc-200 text-[13px]">
+            <div className="flex items-center gap-3 px-3 py-2">
+              <span className="w-8 font-mono text-xs text-zinc-400">12</span>
+              <span className="flex-1">Karan Malhotra · email missing</span>
+              <Input className="h-8 w-48" placeholder="Add email" />
+            </div>
+            <div className="flex items-center gap-3 px-3 py-2">
+              <span className="w-8 font-mono text-xs text-zinc-400">27</span>
+              <span className="flex-1">Ayesha Khan · unexpected email domain</span>
+              <Button size="sm">Allow</Button>
+            </div>
+            <div className="flex items-center gap-3 px-3 py-2 text-zinc-500">
+              <span className="w-8 font-mono text-xs text-zinc-400">31</span>
+              <span className="flex-1">Rohan Mehta · already in this cohort</span>
+              Skipped
+            </div>
+          </div>
+        </>
+      )}
+      {step === 4 && (
+        <div className="py-6 text-center">
+          <div className="mx-auto grid size-12 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+            <Check className="size-6" strokeWidth={2.5} />
+          </div>
+          <h3 className="mt-4 text-lg font-semibold">31 participants imported</h3>
+          <p className="mt-1 text-[13.5px] text-zinc-500">Invitations go out on the date set in Communications.</p>
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+export function EngagementParticipants({ eng }: { eng: string }) {
+  const { toast } = useApp();
+  const roster = ROSTERS[eng];
+  const [q, setQ] = useState("");
+  const [fn, setFn] = useState("");
+  const [st, setSt] = useState("");
+  const [sel, setSel] = useState<Set<string>>(new Set());
+  const [bulk, setBulk] = useState(false);
+  const fns = useMemo(() => [...new Set(roster.map((p) => p.fn))], [roster]);
+  const rows = roster.filter((p) => (!q || (p.name + p.email).toLowerCase().includes(q.toLowerCase())) && (!fn || p.fn === fn) && (!st || p.status === st));
+  const toggle = (id: string) =>
+    setSel((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+
+  return (
+    <>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <div className="relative w-64">
+          <Search className="absolute left-2.5 top-2.5 size-4 text-zinc-400" />
+          <Input className="pl-8" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
+        <Select className="w-40" value={fn} onChange={(e) => setFn(e.target.value)}>
+          <option value="">All functions</option>
+          {fns.map((f) => (
+            <option key={f}>{f}</option>
+          ))}
+        </Select>
+        <Select className="w-36" value={st} onChange={(e) => setSt(e.target.value)}>
+          <option value="">All statuses</option>
+          <option value="complete">Completed</option>
+          <option value="progress">In progress</option>
+          <option value="overdue">Overdue</option>
+          <option value="invited">Invited</option>
+        </Select>
+        <div className="ml-auto flex items-center gap-2">
+          {sel.size > 0 ? (
+            <>
+              <span className="font-mono text-xs text-zinc-500">{sel.size} selected</span>
+              <Button size="sm" icon={Send} onClick={() => toast(`Reminder sent to ${sel.size} participants`)}>
+                Remind
+              </Button>
+              <Button size="sm" icon={Tag}>
+                Tag
+              </Button>
+              <Button size="sm" variant="danger">
+                Deactivate
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button size="sm" icon={Download} onClick={() => toast(`Exported ${roster.length} rows`)}>
+                Export
+              </Button>
+              <Button size="sm" icon={Plus} onClick={() => toast("Add participant form opened")}>
+                Add
+              </Button>
+              <Button size="sm" variant="primary" icon={Upload} onClick={() => setBulk(true)}>
+                Import
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+      <Panel>
+        <Table minWidth={920}>
+          <thead>
+            <tr>
+              <Th className="w-10">
+                <input type="checkbox" aria-label="Select all" checked={sel.size === roster.length && roster.length > 0} onChange={(e) => setSel(e.target.checked ? new Set(roster.map((p) => p.id)) : new Set())} />
+              </Th>
+              <Th>Participant</Th>
+              <Th>Function</Th>
+              <Th>Location</Th>
+              <Th>Tags</Th>
+              <Th className="w-40">Progress</Th>
+              <Th>Status</Th>
+              <Th className="text-right">Overall</Th>
+              <Th className="w-10" />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((p) => (
+              <Tr key={p.id} href={`/admin/participants/${p.id}`}>
+                <Td>
+                  <input type="checkbox" aria-label={`Select ${p.name}`} checked={sel.has(p.id)} onChange={() => toggle(p.id)} />
+                </Td>
+                <Td>
+                  <div className="flex items-center gap-2.5">
+                    <Avatar initials={p.initials} size="sm" />
+                    <div>
+                      <RowLink href={`/admin/participants/${p.id}`}>{p.name}</RowLink>
+                      <div className="text-xs text-zinc-500">{p.email}</div>
+                    </div>
+                  </div>
+                </Td>
+                <Td className="text-zinc-600">{p.fn}</Td>
+                <Td className="text-zinc-600">{p.loc}</Td>
+                <Td>{p.hipo ? <Badge tone="accent">High-potential</Badge> : <Badge tone="outline">BU nominated</Badge>}</Td>
+                <Td>
+                  <div className="flex items-center gap-2">
+                    <Progress value={p.prog} tone={p.prog === 100 ? "ok" : p.status === "overdue" ? "warn" : "accent"} className="flex-1" />
+                    <span className="tabular w-9 text-right font-mono text-xs text-zinc-500">{p.prog}%</span>
+                  </div>
+                </Td>
+                <Td>
+                  <ParticipantStatus status={p.status} />
+                </Td>
+                <Td className="tabular text-right font-medium">{p.overall == null ? <span className="text-zinc-300">—</span> : p.overall.toFixed(2)}</Td>
+                <Td>
+                  <IconButton icon={MoreHorizontal} label="Actions" />
+                </Td>
+              </Tr>
+            ))}
+          </tbody>
+        </Table>
+      </Panel>
+      <BulkUpload open={bulk} onClose={() => setBulk(false)} />
+    </>
+  );
+}
