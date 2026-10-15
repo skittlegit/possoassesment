@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { AI_FOLLOW, AIBEI, AIRP, RP_FOLLOW, tool, type ChatMsg } from "@/lib/data";
 import { mmss, PlayerBar, useElapsed } from "./player";
 import { useApp } from "./providers";
-import { Button, Callout, cn, Modal, Segmented } from "./ui";
+import { Button, Callout, cn, Modal, Segmented, Textarea } from "./ui";
 
 const TOPICS = ["Leading change", "Delivering under pressure", "Developing others", "Working with stakeholders"];
 
@@ -14,13 +14,17 @@ export function AiChat({ kind }: { kind: "aibei" | "airp" }) {
   const rp = kind === "airp";
   const t = tool(kind)!;
   const router = useRouter();
-  const { toast, completeTool } = useApp();
+  const { completeTool } = useApp();
   const [mode, setMode] = useState<"chat" | "voice">(rp ? "voice" : "chat");
   const [msgs, setMsgs] = useState<ChatMsg[]>(rp ? AIRP : AIBEI);
   const [typing, setTyping] = useState(false);
   const [draft, setDraft] = useState("");
   const [end, setEnd] = useState(false);
   const [restart, setRestart] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [notes, setNotes] = useState<Record<number, string>>({});
+  const [noting, setNoting] = useState<number | null>(null);
+  const [noteDraft, setNoteDraft] = useState("");
   const followIdx = useRef(0);
   const scroller = useRef<HTMLDivElement>(null);
   const elapsed = useElapsed(rp ? 252 : 760);
@@ -89,14 +93,14 @@ export function AiChat({ kind }: { kind: "aibei" | "airp" }) {
               </div>
               <div className="flex h-8 items-center gap-[3px]">
                 {Array.from({ length: 28 }, (_, i) => (
-                  <i key={i} className="w-[3px] rounded-full bg-zinc-900" style={{ height: 6 + Math.abs(Math.sin(i * 1.7)) * 24, animation: `wave 1s ease-in-out ${(i % 7) * 0.09}s infinite` }} />
+                  <i key={i} className="w-[3px] rounded-full bg-zinc-900" style={{ height: Math.round(6 + Math.abs(Math.sin(i * 1.7)) * 24), animation: `wave 1s ease-in-out ${(i % 7) * 90}ms infinite` }} />
                 ))}
               </div>
-              <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-500">{typing ? `${agent} is speaking` : "Listening"}</div>
+              <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-500">{typing ? `${agent} is speaking` : muted ? "Microphone off" : "Listening"}</div>
               {lastAi && <p className="max-w-lg text-[17px] leading-relaxed text-zinc-800">&ldquo;{lastAi.t}&rdquo;</p>}
               <div className="flex gap-2">
-                <Button size="lg" icon={MicOff} onClick={() => toast("Microphone muted")}>
-                  Mute
+                <Button size="lg" variant={muted ? "danger" : "secondary"} icon={muted ? Mic : MicOff} onClick={() => setMuted(!muted)}>
+                  {muted ? "Unmute" : "Mute"}
                 </Button>
                 <Button size="lg" variant="primary" icon={Check} onClick={() => send("(Spoken answer, transcribed)")}>
                   I&apos;ve finished my answer
@@ -121,7 +125,7 @@ export function AiChat({ kind }: { kind: "aibei" | "airp" }) {
                 {typing && (
                   <div className="flex gap-1 py-2">
                     {[0, 1, 2].map((i) => (
-                      <i key={i} className="size-1.5 rounded-full bg-zinc-400" style={{ animation: `pulse-dot 1.2s ${i * 0.2}s infinite` }} />
+                      <i key={i} className="size-1.5 rounded-full bg-zinc-400" style={{ animation: `pulse-dot 1.2s ${i * 200}ms infinite` }} />
                     ))}
                   </div>
                 )}
@@ -213,7 +217,38 @@ export function AiChat({ kind }: { kind: "aibei" | "airp" }) {
             <div key={i} className="rounded-lg border border-zinc-200 p-3.5">
               <div className="mb-1 font-mono text-[10.5px] uppercase tracking-wider text-zinc-400">Answer {i + 1}</div>
               <p className="text-[13.5px] leading-relaxed">{m.t}</p>
-              {!rp && <button className="mt-2 text-xs font-medium text-accent hover:underline">+ Add a clarification</button>}
+              {notes[i] && noting !== i && <p className="mt-2 border-l-2 border-accent pl-2.5 text-[13px] text-zinc-600">{notes[i]}</p>}
+              {!rp &&
+                (noting === i ? (
+                  <div className="mt-2 flex flex-col gap-2">
+                    <Textarea rows={2} autoFocus value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} placeholder="Add anything you wish you'd said. Assessors see it alongside your answer." />
+                    <div className="flex gap-2">
+                      <Button
+                        size="xs"
+                        variant="primary"
+                        onClick={() => {
+                          setNotes((x) => ({ ...x, [i]: noteDraft.trim() }));
+                          setNoting(null);
+                        }}
+                      >
+                        Save
+                      </Button>
+                      <Button size="xs" variant="ghost" onClick={() => setNoting(null)}>
+                        Cancel
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNoteDraft(notes[i] ?? "");
+                      setNoting(i);
+                    }}
+                    className="mt-2 text-xs font-medium text-accent hover:underline">
+                    {notes[i] ? "Edit clarification" : "+ Add a clarification"}
+                  </button>
+                ))}
             </div>
           ))}
         </div>

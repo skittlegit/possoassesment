@@ -86,7 +86,7 @@ export function AiReview({ id }: { id: string }) {
             </button>
             <svg viewBox="0 0 400 28" className="h-7 flex-1" preserveAspectRatio="none" aria-hidden>
               {Array.from({ length: 100 }, (_, i) => {
-                const h = 4 + Math.abs(Math.sin(i * 0.7) * Math.cos(i * 0.13)) * 22;
+                const h = Math.round(4 + Math.abs(Math.sin(i * 0.7) * Math.cos(i * 0.13)) * 22);
                 return <rect key={i} x={i * 4} y={14 - h / 2} width={2.2} height={h} rx={1} fill={i < 18 ? "#09090b" : "#d4d4d8"} />;
               })}
             </svg>

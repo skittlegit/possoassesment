@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, CalendarCheck, CircleCheck, Clock, Mail, Plus, RefreshCw, Send, type LucideIcon } from "lucide-react";
+import { Award, CalendarCheck, CircleCheck, Clock, FilePlus2, Mail, Plus, RefreshCw, Send, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { HBars } from "@/components/charts";
 import { ClientLogo } from "@/components/logo";
@@ -20,6 +20,7 @@ const TOKENS = ["first_name", "engagement_name", "deadline", "tools_remaining", 
 export default function Communications() {
   const { toast } = useApp();
   const [sel, setSel] = useState(1);
+  const [tpls, setTpls] = useState(TPLS);
   const [ch, setCh] = useState<"email" | "sms">("email");
   const [body, setBody] = useState(`Hi {first_name},
 
@@ -32,16 +33,25 @@ Next up: {next_tool}
 The {client_name} Talent team`);
 
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[260px_1fr_1fr]">
+    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[260px_1fr_1fr]">
       <div>
         <div className="mb-2 flex items-center">
           <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-500">Templates</span>
-          <Button size="xs" variant="ghost" icon={Plus} className="ml-auto">
+          <Button
+            size="xs"
+            variant="ghost"
+            icon={Plus}
+            className="ml-auto"
+            onClick={() => {
+              setTpls((t) => [...t, [`Untitled message ${t.length - TPLS.length + 1}`, FilePlus2, "Not scheduled", "Draft"]]);
+              setSel(tpls.length);
+            }}
+          >
             New
           </Button>
         </div>
         <Panel className="divide-y divide-zinc-100">
-          {TPLS.map(([n, I, s, k], i) => (
+          {tpls.map(([n, I, s, k], i) => (
             <button key={n} onClick={() => setSel(i)} className={cn("flex w-full items-center gap-3 px-3 py-2.5 text-left transition", sel === i ? "bg-accent-soft/60" : "hover:bg-zinc-50")}>
               <I className={cn("size-4 shrink-0", sel === i ? "text-accent" : "text-zinc-400")} />
               <div className="min-w-0 flex-1">
@@ -56,7 +66,7 @@ The {client_name} Talent team`);
 
       <Panel>
         <PanelHeader
-          title={TPLS[sel][0]}
+          title={tpls[sel][0]}
           actions={
             <Segmented
               value={ch}

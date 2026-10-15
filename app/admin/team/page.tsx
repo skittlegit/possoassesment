@@ -1,9 +1,9 @@
 "use client";
 
-import { MoreHorizontal, UserPlus } from "lucide-react";
+import { ArrowRightLeft, CalendarOff, CalendarCheck, UserCog, UserPlus, UserX } from "lucide-react";
 import { useState } from "react";
 import { useApp } from "@/components/providers";
-import { Avatar, Badge, Button, Field, IconButton, Input, Metrics, Modal, PageHeader, Panel, Progress, Select, Table, Td, Th, Tr, type Tone } from "@/components/ui";
+import { Avatar, Badge, Button, Field, Input, Metrics, Modal, PageHeader, Panel, Progress, RowActions, Select, Table, Td, Th, Tr, type Tone } from "@/components/ui";
 import { TEAM, type Staff } from "@/lib/org";
 
 const STATUS: Record<Staff["status"], Tone> = { Available: "ok", "In session": "info", "On leave": "neutral" };
@@ -11,6 +11,8 @@ const STATUS: Record<Staff["status"], Tone> = { Available: "ok", "In session": "
 export default function Team() {
   const { toast } = useApp();
   const [invite, setInvite] = useState(false);
+  const [status, setStatus] = useState<Record<string, Staff["status"]>>({});
+  const [removed, setRemoved] = useState<string[]>([]);
   const assessors = TEAM.filter((t) => t.access === "Assessor");
 
   return (
@@ -47,7 +49,7 @@ export default function Team() {
             </tr>
           </thead>
           <tbody>
-            {TEAM.map((t) => (
+            {TEAM.filter((t) => !removed.includes(t.id)).map((t) => ({ ...t, status: status[t.id] ?? t.status })).map((t) => (
               <Tr key={t.id}>
                 <Td>
                   <div className="flex items-center gap-2.5">
@@ -87,7 +89,28 @@ export default function Team() {
                   </Badge>
                 </Td>
                 <Td>
-                  <IconButton icon={MoreHorizontal} label="Actions" />
+                  <RowActions
+                    items={[
+                      { label: "Change access", icon: UserCog, onClick: () => toast(`Access for ${t.name} updated`) },
+                      ...(t.load > 0 ? [{ label: "Reassign open items", icon: ArrowRightLeft, onClick: () => toast(`${t.load} items moved to the shared queue`) }] : []),
+                      t.status === "On leave"
+                        ? { label: "Mark available", icon: CalendarCheck, onClick: () => setStatus((x) => ({ ...x, [t.id]: "Available" })) }
+                        : { label: "Mark on leave", icon: CalendarOff, onClick: () => setStatus((x) => ({ ...x, [t.id]: "On leave" })) },
+                      ...(t.id === "priya"
+                        ? []
+                        : [
+                            {
+                              label: "Remove from team",
+                              icon: UserX,
+                              danger: true,
+                              onClick: () => {
+                                setRemoved((x) => [...x, t.id]);
+                                toast(`${t.name} removed. Their scores stay on record.`);
+                              },
+                            },
+                          ]),
+                    ]}
+                  />
                 </Td>
               </Tr>
             ))}

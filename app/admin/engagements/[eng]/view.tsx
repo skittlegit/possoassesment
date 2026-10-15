@@ -16,7 +16,7 @@ export function EngagementOverview({ eng }: { eng: string }) {
   const team = TEAM.filter((t) => t.access !== "Admin" && t.access !== "Coordinator").slice(0, 4);
 
   return (
-    <div className="grid items-start gap-10 xl:grid-cols-[1.6fr_1fr]">
+    <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
       <div>
         <Panel className="mb-8 p-5">
           <div className="mb-4 flex items-center">

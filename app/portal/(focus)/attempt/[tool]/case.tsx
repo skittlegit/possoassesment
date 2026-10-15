@@ -18,6 +18,8 @@ export function CasePlayer() {
   const { toast } = useApp();
   const [tab, setTab] = useState<DocTab>("overview");
   const [part, setPart] = useState<"A" | "B">("A");
+  const [files, setFiles] = useState<[string, string][]>([["recovery_plan_capacity.xlsx", "48 KB · 10:42"]]);
+  const fileInput = useRef<HTMLInputElement>(null);
   const [cur, setCur] = useState(0);
   const [ans, setAns] = useState<Record<number, number>>({});
   const [words, setWords] = useState(0);
@@ -243,15 +245,37 @@ export function CasePlayer() {
                     className="min-h-80 px-5 py-4 text-[15px] leading-[1.75] outline-none [&_h3]:mb-2 [&_h3]:text-[16px] [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:mb-2.5 [&_ul]:mb-2.5 [&_ul]:list-disc [&_ul]:pl-5"
                   />
                 </div>
-                <div className="mt-6 flex items-center gap-3 rounded-lg border border-zinc-200 px-3.5 py-2.5">
-                  <Paperclip className="size-4 text-zinc-400" />
-                  <div className="flex-1">
-                    <div className="text-[13.5px] font-medium">recovery_plan_capacity.xlsx</div>
-                    <div className="font-mono text-[11px] text-zinc-400">48 KB · 10:42</div>
-                  </div>
-                  <IconButton icon={Trash2} label="Remove" onClick={() => toast("File removed")} />
+                <div className="mt-6 flex flex-col gap-2">
+                  {files.map(([n, meta]) => (
+                    <div key={n} className="flex items-center gap-3 rounded-lg border border-zinc-200 px-3.5 py-2.5">
+                      <Paperclip className="size-4 text-zinc-400" />
+                      <div className="flex-1">
+                        <div className="text-[13.5px] font-medium">{n}</div>
+                        <div className="font-mono text-[11px] text-zinc-400">{meta}</div>
+                      </div>
+                      <IconButton
+                        icon={Trash2}
+                        label="Remove"
+                        onClick={() => {
+                          setFiles((f) => f.filter(([x]) => x !== n));
+                          toast("File removed");
+                        }}
+                      />
+                    </div>
+                  ))}
                 </div>
-                <button className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-zinc-300 py-3.5 text-[13px] text-zinc-500 hover:border-zinc-400">
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept=".pdf,.xlsx,.docx"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) setFiles((x) => [...x, [f.name, `${Math.max(1, Math.round(f.size / 1024))} KB · just now`]]);
+                    e.target.value = "";
+                  }}
+                />
+                <button type="button" onClick={() => fileInput.current?.click()} className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-zinc-300 py-3.5 text-[13px] text-zinc-500 hover:border-zinc-400">
                   <Upload className="size-4" /> Add a supporting file (PDF, XLSX, DOCX · 10 MB)
                 </button>
                 <div className="mt-8 flex">

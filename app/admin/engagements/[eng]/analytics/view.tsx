@@ -65,7 +65,7 @@ export function Analytics({ eng }: { eng: string }) {
               { label: "Development need", value: ov.filter((v) => v < 2.75).length, tone: "bad" },
             ]}
           />
-          <div className="grid items-start gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
             <Panel>
               <PanelHeader title="Overall score distribution" description="Participants per band" />
               <div className="p-4">

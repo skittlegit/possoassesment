@@ -7,7 +7,7 @@ import { client } from "@/lib/org";
 export function DataPrivacy({ id }: { id: string }) {
   const c = client(id)!;
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-2">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
       <Panel>
         <PanelHeader title="Retention" description="Deleted automatically when the period ends" />
         <div className="px-4">

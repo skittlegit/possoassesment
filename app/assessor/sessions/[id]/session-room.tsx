@@ -1,6 +1,6 @@
 "use client";
 
-import { Captions, Check, Mic, MicOff, MonitorUp, PhoneOff, Video } from "lucide-react";
+import { Captions, Check, Mic, MicOff, MonitorUp, PhoneOff, Video, VideoOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { mmss, useElapsed } from "@/components/player";
@@ -42,6 +42,10 @@ export function SessionRoom({ id }: { id: string }) {
   const done = s.state === "done";
   const [tab, setTab] = useState<"guide" | "notes" | "score">(done ? "score" : "guide");
   const [end, setEnd] = useState(false);
+  const [micOn, setMicOn] = useState(true);
+  const [camOn, setCamOn] = useState(true);
+  const [sharing, setSharing] = useState(false);
+  const [captions, setCaptions] = useState(false);
   const [sc, setSc] = useState<Record<string, number | null>>({ LP: 4, DR: null, ST: null, AC: null });
   const ini = s.p.split(" ").map((x) => x[0]).join("");
 
@@ -69,26 +73,35 @@ export function SessionRoom({ id }: { id: string }) {
           </div>
           <div className="grid min-h-72 flex-1 grid-cols-[2fr_1fr] grid-rows-2 gap-2">
             <Tile initials={ini} name={s.p} speaking big />
-            <Tile initials="MI" name="You" />
+            <Tile initials="MI" name={sharing ? "You · sharing screen" : "You"} muted={!micOn} />
             <Tile initials="RK" name="Rahul Khanna" muted />
           </div>
           {!done && (
             <div className="flex justify-center gap-2 py-3">
-              {[
-                [Mic, "Mute"],
-                [Video, "Camera"],
-                [MonitorUp, "Share"],
-              ].map(([I, l]) => {
-                const Icon = I as typeof Mic;
-                return (
-                  <button key={l as string} title={l as string} className="grid size-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20">
-                    <Icon className="size-4" />
-                  </button>
-                );
-              })}
-              <button title="Captions" onClick={() => toast("Live captions on")} className="grid size-10 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20">
-                <Captions className="size-4" />
-              </button>
+              {(
+                [
+                  ["mic", micOn ? Mic : MicOff, micOn ? "Mute" : "Unmute", !micOn],
+                  ["cam", camOn ? Video : VideoOff, camOn ? "Turn camera off" : "Turn camera on", !camOn],
+                  ["share", MonitorUp, sharing ? "Stop sharing" : "Share screen", sharing],
+                  ["cc", Captions, captions ? "Hide captions" : "Show captions", captions],
+                ] as const
+              ).map(([k, Icon, l, on]) => (
+                <button
+                  key={k}
+                  title={l}
+                  aria-label={l}
+                  aria-pressed={on}
+                  onClick={() => {
+                    if (k === "mic") setMicOn((v) => !v);
+                    if (k === "cam") setCamOn((v) => !v);
+                    if (k === "share") setSharing((v) => !v);
+                    if (k === "cc") setCaptions((v) => !v);
+                  }}
+                  className={cn("grid size-10 place-items-center rounded-full text-white", on ? (k === "mic" || k === "cam" ? "bg-red-600 hover:bg-red-500" : "bg-white text-zinc-950 hover:bg-zinc-200") : "bg-white/10 hover:bg-white/20")}
+                >
+                  <Icon className="size-4" />
+                </button>
+              ))}
               <button title="End session" onClick={() => setEnd(true)} className="grid h-10 w-14 place-items-center rounded-full bg-red-600 text-white hover:bg-red-500">
                 <PhoneOff className="size-4" />
               </button>

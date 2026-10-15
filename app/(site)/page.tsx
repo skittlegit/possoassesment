@@ -242,7 +242,7 @@ export default function Landing() {
           <SectionIntro eyebrow="Scoring" title="One engine. Four ways in. A score you can defend.">
             The composite only reads final per-competency scores, weighted by the battery&apos;s matrix and renormalised over the tools a participant actually completed. Disagreements are flagged for calibration before anything reaches a report.
           </SectionIntro>
-          <div className="mt-6 grid items-start gap-4 lg:grid-cols-[1fr_1.2fr]">
+          <div className="mt-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-[1fr_1.2fr]">
             <Panel>
               <PanelHeader title="Composite per competency" description="Weighted average of final tool scores" />
               <div className="p-4">

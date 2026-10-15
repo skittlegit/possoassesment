@@ -3,7 +3,7 @@
 import { BookOpen, LifeBuoy, Mail } from "lucide-react";
 import { useState } from "react";
 import { Faq } from "@/components/faq";
-import { useApp } from "@/components/providers";
+import { SupportChat } from "@/components/support-chat";
 import { Button, PageHeader, Panel, PanelHeader, Tabs } from "@/components/ui";
 
 type Audience = "participants" | "assessors" | "admins";
@@ -26,12 +26,12 @@ const SECTIONS: Record<Audience, [string, string][]> = {
 };
 
 export default function Help() {
-  const { toast } = useApp();
+  const [chat, setChat] = useState(false);
   const [tab, setTab] = useState<Audience>("participants");
   return (
     <div className="mx-auto max-w-[1320px] px-5 pb-20 pt-8 lg:px-8">
       <PageHeader title="Help centre" description="Guides and answers for participants, assessors and admins." />
-      <div className="grid items-start gap-10 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div>
           <Tabs
             value={tab}
@@ -68,7 +68,7 @@ export default function Help() {
               })}
             </div>
             <div className="border-t border-zinc-100 p-4">
-              <Button variant="primary" block onClick={() => toast("Support chat opened")}>
+              <Button variant="primary" block onClick={() => setChat(true)}>
                 Start a chat
               </Button>
             </div>
@@ -88,6 +88,7 @@ export default function Help() {
           </Panel>
         </div>
       </div>
+      <SupportChat open={chat} onClose={() => setChat(false)} />
     </div>
   );
 }

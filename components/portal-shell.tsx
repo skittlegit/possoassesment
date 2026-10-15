@@ -2,20 +2,16 @@
 
 import type { ReactNode } from "react";
 import { StaffShell } from "./app-shell";
-import { ClientLogo, Logo } from "./logo";
-import { useApp } from "./providers";
-import { cn } from "./ui";
+import { ClientLogo } from "./logo";
 
 /* Applies the client's accent colour to everything inside the participant portal. */
 export function BrandScope({ children }: { children: ReactNode }) {
-  const { branding } = useApp();
-  return <div className={cn("min-h-screen", branding && "theme-client")}>{children}</div>;
+  return <div className="theme-client min-h-screen">{children}</div>;
 }
 
-/* The tenant's logo when branding is on, otherwise PossoBuild's. */
+/* The participant portal always carries the client's logo. */
 export function PortalBrand({ inverted }: { inverted?: boolean }) {
-  const { branding } = useApp();
-  return branding ? <ClientLogo inverted={inverted} /> : <Logo className={inverted ? "text-white" : "text-zinc-950"} />;
+  return <ClientLogo inverted={inverted} />;
 }
 
 /* The participant portal uses the same shell as the admin and assessor apps. */

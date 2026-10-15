@@ -2,7 +2,7 @@
 
 import { Video } from "lucide-react";
 import { useState } from "react";
-import { Avatar, Badge, Button, PageHeader, Panel, RowLink, Segmented, Table, Td, Th, Tr, type Tone } from "@/components/ui";
+import { Avatar, Badge, Button, EmptyState, PageHeader, Panel, RowLink, Segmented, Table, Td, Th, Tr, type Tone } from "@/components/ui";
 import { SESSIONS, type Session } from "@/lib/data";
 
 const STATE: Record<Session["state"], [string, Tone]> = { live: ["Starting soon", "accent"], upcoming: ["Scheduled", "neutral"], warn: ["Needs attention", "warn"], done: ["Completed", "ok"] };
@@ -73,6 +73,11 @@ export default function Sessions() {
             ))}
           </tbody>
         </Table>
+        {rows.length === 0 && (
+          <EmptyState icon={Video} title="No sessions">
+            Sessions appear here once they are booked.
+          </EmptyState>
+        )}
       </Panel>
     </>
   );

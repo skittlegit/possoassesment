@@ -22,7 +22,7 @@ export function ClientHeader({ id }: { id: string }) {
             </Badge>
             <span>{c.industry}</span>
             <span>{c.hq}</span>
-            <span className="font-mono text-xs">{c.domain}</span>
+            <span className="break-all font-mono text-xs">{c.domain}</span>
           </>
         }
         actions={

@@ -44,6 +44,9 @@ export function PlayerBar({ tool, progress, of, label, timer, extra, proctored, 
   const router = useRouter();
   const { toast } = useApp();
   const pct = progress != null && of ? (progress / of) * 100 : 0;
+  useEffect(() => {
+    document.title = `${tool.name} · Assessment portal`;
+  }, [tool.name]);
   return (
     <>
       <div className="sticky top-0 z-30 border-b border-zinc-100 bg-white/90 backdrop-blur-md">

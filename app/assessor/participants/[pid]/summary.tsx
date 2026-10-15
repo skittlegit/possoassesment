@@ -48,7 +48,7 @@ export function Summary({ pid }: { pid: string }) {
           </div>
         }
       />
-      <div className="grid items-start gap-10 xl:grid-cols-[1.5fr_1fr]">
+      <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div>
           {isAnanya && (
             <Section title="Scores by tool">
@@ -135,7 +135,7 @@ The main development area is Leading People: issues are addressed promptly, but 
               ["SOSIE · Personality & Values", "High Achievement and Independence. Informs narrative only."],
               ["Raven's APM-III", "78th percentile vs. Indian managerial norm group."],
             ].map(([t, d]) => (
-              <button key={t} onClick={() => toast(`Opening ${t.split(" ·")[0]} report`)} className="flex w-full items-center gap-3 border-b border-zinc-100 px-4 py-3 text-left last:border-0 hover:bg-zinc-50">
+              <button key={t} onClick={() => toast(`${t.split(" ·")[0]} report downloaded (PDF)`)} className="flex w-full items-center gap-3 border-b border-zinc-100 px-4 py-3 text-left last:border-0 hover:bg-zinc-50">
                 <div className="flex-1">
                   <div className="text-[13.5px] font-medium">{t}</div>
                   <div className="text-xs text-zinc-500">{d}</div>

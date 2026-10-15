@@ -3,6 +3,7 @@
 import { Download, FileText, Send } from "lucide-react";
 import { useState } from "react";
 import { HBars } from "@/components/charts";
+import { ClientMark } from "@/components/domain";
 import { useApp } from "@/components/providers";
 import { Button, EmptyState, Panel, ScorePill, Segmented, Select, SourceBadge } from "@/components/ui";
 import { COMPETENCIES, tool, type ToolId } from "@/lib/data";
@@ -55,7 +56,7 @@ export function ParticipantReport({ pid }: { pid: string }) {
           <option>Template · {c.short} leadership report</option>
         </Select>
         <div className="ml-auto flex gap-2">
-          <Button size="sm" icon={Download} onClick={() => toast("Report downloaded (PDF)")}>
+          <Button size="sm" icon={Download} onClick={() => window.print()}>
             PDF
           </Button>
           <Button size="sm" icon={Send} onClick={() => toast("Pushed to the client's HRIS")}>
@@ -67,13 +68,11 @@ export function ParticipantReport({ pid }: { pid: string }) {
         </div>
       </div>
 
-      <article className="mx-auto max-w-3xl overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[0_24px_60px_-24px_rgba(0,0,0,0.18)]">
+      <article data-print className="mx-auto max-w-3xl overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[0_24px_60px_-24px_rgba(0,0,0,0.18)]">
         <header className="px-10 pb-8 pt-10" style={{ background: `linear-gradient(180deg, ${c.color}14, transparent)` }}>
           <div className="flex items-center">
             <span className="flex items-center gap-2 text-[13px] font-semibold" style={{ color: c.color }}>
-              <span className="grid size-6 place-items-center rounded-md text-[11px] font-bold text-white" style={{ background: c.color }}>
-                {c.initial}
-              </span>
+              <ClientMark id={c.id} size="sm" />
               {c.name}
             </span>
             <span className="ml-auto font-mono text-[10.5px] uppercase tracking-[0.1em] text-zinc-400">Confidential</span>

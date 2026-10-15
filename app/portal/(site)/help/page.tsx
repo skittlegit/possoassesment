@@ -1,8 +1,9 @@
 "use client";
 
 import { LifeBuoy, Mail, Phone } from "lucide-react";
+import { useState } from "react";
 import { Faq } from "@/components/faq";
-import { useApp } from "@/components/providers";
+import { SupportChat } from "@/components/support-chat";
 import { Button, PageHeader, Panel, PanelHeader } from "@/components/ui";
 
 const FAQ: [string, string][] = [
@@ -15,11 +16,11 @@ const FAQ: [string, string][] = [
 ];
 
 export default function PortalHelp() {
-  const { toast } = useApp();
+  const [chat, setChat] = useState(false);
   return (
     <>
       <PageHeader title="Help" description="Answers to common questions. If you're mid-assessment, your timer keeps running while you read this." />
-      <div className="grid items-start gap-10 xl:grid-cols-[1.6fr_1fr]">
+      <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Panel className="px-4">
           <Faq items={FAQ} />
         </Panel>
@@ -37,12 +38,13 @@ export default function PortalHelp() {
             </div>
           </div>
           <div className="border-t border-zinc-100 p-4">
-            <Button variant="primary" block onClick={() => toast("Support chat opened")}>
+            <Button variant="primary" block onClick={() => setChat(true)}>
               Start a chat
             </Button>
           </div>
         </Panel>
       </div>
+      <SupportChat open={chat} onClose={() => setChat(false)} />
     </>
   );
 }

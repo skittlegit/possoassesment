@@ -6,7 +6,7 @@ import { useState } from "react";
 import { ClientMark } from "@/components/domain";
 import { Logo } from "@/components/logo";
 import { useApp } from "@/components/providers";
-import { Button, cn, Field, Input, Panel, PanelHeader, Segmented, SettingRow, Textarea, Toggle, ToggleSetting } from "@/components/ui";
+import { Button, cn, Field, Input, Panel, PanelHeader, Segmented, SettingRow, Textarea, ToggleSetting, UploadButton } from "@/components/ui";
 import { client, ENGAGEMENTS } from "@/lib/org";
 
 const SWATCHES = ["#26890D", "#1D4E89", "#8A5A12", "#3B4B66", "#7A2E3B", "#6D28D9"];
@@ -14,13 +14,13 @@ const SWATCHES = ["#26890D", "#1D4E89", "#8A5A12", "#3B4B66", "#7A2E3B", "#6D28D
 export function Branding({ id }: { id: string }) {
   const c = client(id)!;
   const router = useRouter();
-  const { branding, setBranding, toast } = useApp();
   const [color, setColor] = useState(c.color);
   const [sso, setSso] = useState<"sso" | "code">("sso");
   const eng = ENGAGEMENTS.find((e) => e.client === id)!;
 
+  const { toast } = useApp();
   return (
-    <div className="grid items-start gap-8 xl:grid-cols-[1fr_1.05fr]">
+    <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-2">
       <div className="flex flex-col gap-6">
         <Panel>
           <PanelHeader title="Identity" description="Shown on the participant portal, emails and reports" />
@@ -28,9 +28,9 @@ export function Branding({ id }: { id: string }) {
             <Field label="Logo" hint="SVG or PNG, at least 400px wide">
               <div className="flex items-center gap-3">
                 <ClientMark id={id} size="lg" />
-                <Button size="sm" icon={Upload}>
+                <UploadButton size="sm" icon={Upload} accept=".svg,.png" onFile={(f) => toast(`${f} uploaded. It replaces the logo when you save.`)}>
                   Replace
-                </Button>
+                </UploadButton>
               </div>
             </Field>
             <Field label="Brand colour">
@@ -69,15 +69,6 @@ export function Branding({ id }: { id: string }) {
               />
             </SettingRow>
             <ToggleSetting title='Show "Powered by PossoBuild"' description="In the participant footer and emails" initial />
-            <SettingRow title="Apply branding to the portal" description="Preview it from the participant view">
-              <Toggle
-                on={branding}
-                onChange={(v) => {
-                  setBranding(v);
-                  toast(v ? "Client branding is on for the participant portal" : "Default branding restored");
-                }}
-              />
-            </SettingRow>
           </div>
         </Panel>
       </div>
@@ -93,9 +84,7 @@ export function Branding({ id }: { id: string }) {
           <div className="grid min-h-80 grid-cols-2">
             <div className="flex flex-col justify-between p-6 text-white" style={{ background: color }}>
               <span className="flex items-center gap-2 text-[13px] font-semibold">
-                <span className="grid size-5 place-items-center rounded bg-white text-[10px] font-bold" style={{ color }}>
-                  {c.initial}
-                </span>
+                <ClientMark id={id} size="xs" inverse color={color} className="size-5" />
                 {c.short}
               </span>
               <div>
@@ -121,10 +110,7 @@ export function Branding({ id }: { id: string }) {
         <Button
           className="mt-3"
           icon={Eye}
-          onClick={() => {
-            setBranding(true);
-            router.push("/portal/sign-in");
-          }}
+          onClick={() => router.push("/portal/sign-in")}
         >
           Open the participant portal
         </Button>

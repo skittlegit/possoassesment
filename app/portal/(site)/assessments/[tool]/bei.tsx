@@ -32,7 +32,7 @@ export function BeiDetail() {
           </>
         }
       />
-      <div className="grid items-start gap-10 xl:grid-cols-[1.6fr_1fr]">
+      <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div>
           {!booked && (
             <Section title="Available slots" actions={<span className="font-mono text-xs text-zinc-500">IST</span>}>

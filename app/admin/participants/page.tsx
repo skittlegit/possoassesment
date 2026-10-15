@@ -4,7 +4,7 @@ import { Download, Search } from "lucide-react";
 import { useState } from "react";
 import { ClientMark, ParticipantStatus } from "@/components/domain";
 import { useApp } from "@/components/providers";
-import { Avatar, Button, Input, PageHeader, Panel, Progress, RowLink, Select, Table, Td, Th, Tr } from "@/components/ui";
+import { Avatar, Button, EmptyState, Input, PageHeader, Panel, Progress, RowLink, Select, Table, Td, Th, Tr } from "@/components/ui";
 import { ALL_MEMBERS, CLIENTS, engagement } from "@/lib/org";
 
 const PAGE = 25;
@@ -126,6 +126,11 @@ export default function ParticipantDirectory() {
             })}
           </tbody>
         </Table>
+        {shown.length === 0 && (
+          <EmptyState icon={Search} title="No participants match">
+            Try a different name or clear the filters.
+          </EmptyState>
+        )}
         <div className="flex items-center gap-2 border-t border-zinc-100 px-4 py-2.5 text-xs text-zinc-500">
           <span className="font-mono">
             {rows.length ? page * PAGE + 1 : 0}–{Math.min(rows.length, page * PAGE + PAGE)} of {rows.length}

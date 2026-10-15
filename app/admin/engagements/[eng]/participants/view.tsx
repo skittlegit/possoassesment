@@ -1,15 +1,16 @@
 "use client";
 
-import { ArrowRight, Check, Download, FileSpreadsheet, MoreHorizontal, Plus, Search, Send, Tag, Upload } from "lucide-react";
+import { ArrowRight, BellRing, CalendarPlus, Check, Download, FileSpreadsheet, Plus, Search, Send, Tag, Upload, UserRound, UserX } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ParticipantStatus } from "@/components/domain";
 import { useApp } from "@/components/providers";
-import { Avatar, Badge, Button, cn, IconButton, Input, Modal, Panel, Progress, RowLink, Select, Table, Td, Th, Tr } from "@/components/ui";
-import { ROSTERS } from "@/lib/org";
+import { Avatar, Badge, Button, cn, EmptyState, Field, Input, Menu, MenuItem, Modal, Panel, Progress, RowActions, RowLink, Select, Table, Td, Th, Tr } from "@/components/ui";
+import { ROSTERS, type Member } from "@/lib/org";
 
 function BulkUpload({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { toast } = useApp();
   const [step, setStep] = useState(1);
+  const [allowed, setAllowed] = useState(false);
   const close = () => {
     onClose();
     setTimeout(() => setStep(1), 200);
@@ -107,7 +108,15 @@ function BulkUpload({ open, onClose }: { open: boolean; onClose: () => void }) {
             <div className="flex items-center gap-3 px-3 py-2">
               <span className="w-8 font-mono text-xs text-zinc-400">27</span>
               <span className="flex-1">Ayesha Khan · unexpected email domain</span>
-              <Button size="sm">Allow</Button>
+              {allowed ? (
+                <Badge tone="ok">
+                  <Check className="size-3" /> Allowed
+                </Badge>
+              ) : (
+                <Button size="sm" onClick={() => setAllowed(true)}>
+                  Allow
+                </Button>
+              )}
             </div>
             <div className="flex items-center gap-3 px-3 py-2 text-zinc-500">
               <span className="w-8 font-mono text-xs text-zinc-400">31</span>
@@ -132,13 +141,17 @@ function BulkUpload({ open, onClose }: { open: boolean; onClose: () => void }) {
 
 export function EngagementParticipants({ eng }: { eng: string }) {
   const { toast } = useApp();
-  const roster = ROSTERS[eng];
+  const [added, setAdded] = useState<Member[]>([]);
+  const [removed, setRemoved] = useState<Set<string>>(new Set());
+  const [adding, setAdding] = useState(false);
+  const [confirmOff, setConfirmOff] = useState<string[] | null>(null);
+  const roster = [...ROSTERS[eng], ...added].filter((p) => !removed.has(p.id));
   const [q, setQ] = useState("");
   const [fn, setFn] = useState("");
   const [st, setSt] = useState("");
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [bulk, setBulk] = useState(false);
-  const fns = useMemo(() => [...new Set(roster.map((p) => p.fn))], [roster]);
+  const fns = useMemo(() => [...new Set(ROSTERS[eng].map((p) => p.fn))], [eng]);
   const rows = roster.filter((p) => (!q || (p.name + p.email).toLowerCase().includes(q.toLowerCase())) && (!fn || p.fn === fn) && (!st || p.status === st));
   const toggle = (id: string) =>
     setSel((s) => {
@@ -175,10 +188,30 @@ export function EngagementParticipants({ eng }: { eng: string }) {
               <Button size="sm" icon={Send} onClick={() => toast(`Reminder sent to ${sel.size} participants`)}>
                 Remind
               </Button>
-              <Button size="sm" icon={Tag}>
-                Tag
-              </Button>
-              <Button size="sm" variant="danger">
+              <Menu
+                width={190}
+                trigger={() => (
+                  <Button size="sm" icon={Tag}>
+                    Tag
+                  </Button>
+                )}
+              >
+                {(close) =>
+                  ["High-potential", "BU nominated", "Needs adjustment"].map((t) => (
+                    <MenuItem
+                      key={t}
+                      onClick={() => {
+                        close();
+                        toast(`Tagged ${sel.size} as ${t}`);
+                        setSel(new Set());
+                      }}
+                    >
+                      {t}
+                    </MenuItem>
+                  ))
+                }
+              </Menu>
+              <Button size="sm" variant="danger" onClick={() => setConfirmOff([...sel])}>
                 Deactivate
               </Button>
             </>
@@ -187,7 +220,7 @@ export function EngagementParticipants({ eng }: { eng: string }) {
               <Button size="sm" icon={Download} onClick={() => toast(`Exported ${roster.length} rows`)}>
                 Export
               </Button>
-              <Button size="sm" icon={Plus} onClick={() => toast("Add participant form opened")}>
+              <Button size="sm" icon={Plus} onClick={() => setAdding(true)}>
                 Add
               </Button>
               <Button size="sm" variant="primary" icon={Upload} onClick={() => setBulk(true)}>
@@ -216,7 +249,7 @@ export function EngagementParticipants({ eng }: { eng: string }) {
           </thead>
           <tbody>
             {rows.map((p) => (
-              <Tr key={p.id} href={`/admin/participants/${p.id}`}>
+              <Tr key={p.id} href={p.id.startsWith("NEW-") ? undefined : `/admin/participants/${p.id}`}>
                 <Td>
                   <input type="checkbox" aria-label={`Select ${p.name}`} checked={sel.has(p.id)} onChange={() => toggle(p.id)} />
                 </Td>
@@ -224,7 +257,7 @@ export function EngagementParticipants({ eng }: { eng: string }) {
                   <div className="flex items-center gap-2.5">
                     <Avatar initials={p.initials} size="sm" />
                     <div>
-                      <RowLink href={`/admin/participants/${p.id}`}>{p.name}</RowLink>
+                      {p.id.startsWith("NEW-") ? <span className="font-medium">{p.name}</span> : <RowLink href={`/admin/participants/${p.id}`}>{p.name}</RowLink>}
                       <div className="text-xs text-zinc-500">{p.email}</div>
                     </div>
                   </div>
@@ -243,14 +276,118 @@ export function EngagementParticipants({ eng }: { eng: string }) {
                 </Td>
                 <Td className="tabular text-right font-medium">{p.overall == null ? <span className="text-zinc-300">—</span> : p.overall.toFixed(2)}</Td>
                 <Td>
-                  <IconButton icon={MoreHorizontal} label="Actions" />
+                  <RowActions
+                    items={[
+                      ...(p.id.startsWith("NEW-") ? [] : [{ label: "Open profile", icon: UserRound, href: `/admin/participants/${p.id}` }]),
+                      { label: p.status === "invited" ? "Resend invitation" : "Send reminder", icon: BellRing, onClick: () => toast(`${p.status === "invited" ? "Invitation" : "Reminder"} sent to ${p.name}`) },
+                      { label: "Extend deadline", icon: CalendarPlus, onClick: () => toast(`${p.name}'s deadline extended by 48 hours`) },
+                      { label: "Deactivate", icon: UserX, danger: true, onClick: () => setConfirmOff([p.id]) },
+                    ]}
+                  />
                 </Td>
               </Tr>
             ))}
           </tbody>
         </Table>
+        {rows.length === 0 && (
+          <EmptyState icon={Search} title="No participants match">
+            Try a different name or clear the filters.
+          </EmptyState>
+        )}
       </Panel>
       <BulkUpload open={bulk} onClose={() => setBulk(false)} />
+      <AddParticipant
+        open={adding}
+        onClose={() => setAdding(false)}
+        onAdd={(m) => {
+          setAdded((a) => [...a, { ...ROSTERS[eng][0], ...m, id: `NEW-${a.length + 1}`, status: "invited", prog: 0, overall: null, hipo: false }]);
+          toast(`${m.name} added. Their invitation goes out with the next batch.`);
+        }}
+      />
+      <Modal
+        open={confirmOff !== null}
+        onClose={() => setConfirmOff(null)}
+        title={confirmOff?.length === 1 ? `Deactivate ${roster.find((p) => p.id === confirmOff[0])?.name ?? "participant"}?` : `Deactivate ${confirmOff?.length} participants?`}
+        description="They lose portal access straight away. Responses and scores are kept for the audit trail, and you can reactivate them later."
+        footer={
+          <>
+            <Button onClick={() => setConfirmOff(null)}>Cancel</Button>
+            <Button
+              variant="danger"
+              onClick={() => {
+                setRemoved((r) => new Set([...r, ...(confirmOff ?? [])]));
+                toast(confirmOff?.length === 1 ? "Participant deactivated" : `${confirmOff?.length} participants deactivated`);
+                setSel(new Set());
+                setConfirmOff(null);
+              }}
+            >
+              Deactivate
+            </Button>
+          </>
+        }
+      >
+        <p className="text-[13.5px] text-zinc-600">Nothing is deleted.</p>
+      </Modal>
     </>
+  );
+}
+
+function AddParticipant({ open, onClose, onAdd }: { open: boolean; onClose: () => void; onAdd: (m: Pick<Member, "name" | "initials" | "email" | "fn" | "loc">) => void }) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [fn, setFn] = useState("Operations");
+  const [loc, setLoc] = useState("Hyderabad");
+  const valid = name.trim().length > 1 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim());
+  const close = () => {
+    onClose();
+    setName("");
+    setEmail("");
+  };
+  return (
+    <Modal
+      open={open}
+      onClose={close}
+      title="Add a participant"
+      description="For one-off additions. Use Import for a whole cohort."
+      footer={
+        <>
+          <Button onClick={close}>Cancel</Button>
+          <Button
+            variant="primary"
+            disabled={!valid}
+            onClick={() => {
+              const n = name.trim();
+              onAdd({ name: n, initials: n.split(/\s+/).map((x) => x[0]).join("").slice(0, 2).toUpperCase(), email: email.trim(), fn, loc });
+              close();
+            }}
+          >
+            Add participant
+          </Button>
+        </>
+      }
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Full name">
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Neha Verma" autoFocus />
+        </Field>
+        <Field label="Work email">
+          <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" />
+        </Field>
+        <Field label="Function">
+          <Select value={fn} onChange={(e) => setFn(e.target.value)}>
+            {["Operations", "Sales", "Finance", "Projects", "HR", "Supply Chain", "Quality"].map((f) => (
+              <option key={f}>{f}</option>
+            ))}
+          </Select>
+        </Field>
+        <Field label="Location">
+          <Select value={loc} onChange={(e) => setLoc(e.target.value)}>
+            {["Hyderabad", "Bengaluru", "Mumbai", "Pune", "Chennai", "Delhi NCR"].map((l) => (
+              <option key={l}>{l}</option>
+            ))}
+          </Select>
+        </Field>
+      </div>
+    </Modal>
   );
 }

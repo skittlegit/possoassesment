@@ -25,7 +25,7 @@ export function Scoring({ eng }: { eng: string }) {
 
   return (
     <>
-      <div className="mb-10 grid items-start gap-6 lg:grid-cols-3">
+      <div className="mb-10 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         <Panel>
           <PanelHeader title="Completion rules" />
           <div className="px-4">

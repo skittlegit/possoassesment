@@ -8,7 +8,7 @@ import { ACTIVITY } from "@/lib/org";
 export function EngagementActivity({ eng }: { eng: string }) {
   const items = ACTIVITY.filter((a) => a.eng === eng);
   return (
-    <Panel className="max-w-3xl p-5">
+    <Panel className="p-5">
       {items.length ? (
         <ActivityFeed items={items} />
       ) : (

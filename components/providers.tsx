@@ -11,8 +11,6 @@ type Store = {
   tools: ToolState;
   completeTool: (id: ToolId) => void;
   setTool: (id: ToolId, status: ToolStatus, when: string) => void;
-  branding: boolean;
-  setBranding: (v: boolean) => void;
   weights: Weights;
   setWeight: (tool: string, comp: string, v: number) => void;
   resetWeights: () => void;
@@ -27,7 +25,6 @@ const initialTools = () => Object.fromEntries(TOOLS.map((t) => [t.id, { status: 
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [tools, setTools] = useState<ToolState>(initialTools);
-  const [branding, setBranding] = useState(true);
   const [weights, setWeights] = useState<Weights>(DEFAULT_WEIGHTS);
   const [calibrated, setCalibrated] = useState(false);
   const [toasts, setToasts] = useState<{ id: number; msg: string }[]>([]);
@@ -60,8 +57,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
       tools,
       completeTool,
       setTool,
-      branding,
-      setBranding,
       weights,
       setWeight,
       resetWeights: () => setWeights(DEFAULT_WEIGHTS),
@@ -69,7 +64,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setCalibrated,
       toast,
     }),
-    [tools, completeTool, setTool, branding, weights, setWeight, calibrated, toast],
+    [tools, completeTool, setTool, weights, setWeight, calibrated, toast],
   );
 
   return (

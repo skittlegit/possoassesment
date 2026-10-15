@@ -5,14 +5,26 @@
 import { cn } from "@/lib/cn";
 import { ACTIVITY_LABEL, client, stageLabel, STAGE_TONE, STAGES, type Activity, type Stage } from "@/lib/org";
 import type { Person } from "@/lib/scoring";
+import { CLIENT_SYMBOLS } from "./client-symbols";
 import { Avatar, Badge, type Tone } from "./ui";
 
-export function ClientMark({ id, size = "md", className }: { id: string; size?: "sm" | "md" | "lg"; className?: string }) {
+/* The client's logo symbol on a tile in its brand colour. `inverse` puts it on white, for use over the brand colour. */
+export function ClientMark({ id, size = "md", inverse, color, className }: { id: string; size?: "xs" | "sm" | "md" | "lg"; inverse?: boolean; color?: string; className?: string }) {
   const c = client(id)!;
-  const s = { sm: "size-6 text-[10.5px] rounded", md: "size-8 text-[12px] rounded-md", lg: "size-12 text-lg rounded-lg" }[size];
+  const sym = CLIENT_SYMBOLS[id];
+  // A client with its own fixed mark colour (e.g. Deloitte's black) keeps it; others follow the chosen brand colour.
+  const brand = sym?.bg ?? color ?? c.color;
+  const bg = inverse ? "#ffffff" : brand;
+  const s = { xs: "size-4 rounded-[3px] p-[2px]", sm: "size-6 rounded p-1", md: "size-8 rounded-md p-1.5", lg: "size-12 rounded-lg p-2.5" }[size];
   return (
-    <span className={cn("grid shrink-0 place-items-center font-semibold text-white", s, className)} style={{ background: c.color }}>
-      {c.initial}
+    <span className={cn("grid shrink-0 place-items-center", s, className)} style={{ background: bg, color: inverse ? brand : "#ffffff", ["--mark-bg" as string]: bg }} role="img" aria-label={`${c.name} logo`}>
+      {sym ? (
+        <svg viewBox="0 0 24 24" fill="currentColor" className="size-full">
+          {sym.mark}
+        </svg>
+      ) : (
+        <span className="text-[0.75em] font-semibold">{c.initial}</span>
+      )}
     </span>
   );
 }

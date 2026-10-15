@@ -24,7 +24,7 @@ export default function Battery() {
   const measured = MATRIX_TOOLS.includes(sel) ? (Object.entries(weights[sel]) as [CompetencyId, number][]).filter(([, w]) => w > 0) : [];
 
   return (
-    <div className="grid items-start gap-8 xl:grid-cols-[1fr_360px]">
+    <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
       <div>
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <p className="text-[13.5px] text-zinc-500">11 tools in 3 phases · about 6 hours per participant. Drag to reorder.</p>

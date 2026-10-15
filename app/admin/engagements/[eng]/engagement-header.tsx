@@ -19,6 +19,7 @@ export function EngagementHeader({ id }: { id: string }) {
           { label: c.short, href: `/admin/clients/${c.id}` },
           { label: `${e.name} · ${e.cohort}` },
         ]}
+        docTitle={`${e.name} · ${e.cohort}`}
         title={
           <span className="flex flex-wrap items-center gap-3">
             {e.name}
@@ -29,7 +30,7 @@ export function EngagementHeader({ id }: { id: string }) {
           <>
             <StageBadge stage={e.stage} />
             <span className="flex items-center gap-1.5">
-              <ClientMark id={c.id} size="sm" className="size-4 text-[8px]" />
+              <ClientMark id={c.id} size="xs" />
               {c.name}
             </span>
             <span className="flex items-center gap-1.5">

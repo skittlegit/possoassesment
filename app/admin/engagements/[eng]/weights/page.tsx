@@ -17,7 +17,7 @@ export default function Weights() {
   const bad = Object.values(totals).some((v) => v !== 100);
 
   return (
-    <div className="grid items-start gap-8 xl:grid-cols-[1.65fr_1fr]">
+    <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
       <div>
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <p className="max-w-xl text-[13.5px] text-zinc-500">How much each tool counts towards each competency. Every column must total 100%.</p>

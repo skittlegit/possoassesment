@@ -13,7 +13,7 @@ export function ClientOverview({ id }: { id: string }) {
   const done = engs.reduce((a, e) => a + e.done, 0);
 
   return (
-    <div className="grid items-start gap-10 xl:grid-cols-[1.6fr_1fr]">
+    <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
       <div>
         <Metrics
           className="mb-10"
@@ -59,7 +59,7 @@ export function ClientOverview({ id }: { id: string }) {
                 ["Client since", c.since],
                 ["Data region", c.region],
                 ["Framework", c.framework],
-                ["Portal", <span key="d" className="font-mono text-xs">{c.domain}</span>],
+                ["Portal", <span key="d" className="break-all font-mono text-xs">{c.domain}</span>],
               ]}
             />
           </div>

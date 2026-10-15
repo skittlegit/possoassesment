@@ -18,7 +18,7 @@ export function Complete({ raw }: { raw: string }) {
   const next = TOOLS.find((x) => x.id !== id && (tools[x.id].status === "todo" || tools[x.id].status === "progress"));
 
   return (
-    <div className="max-w-2xl">
+    <>
       <PageHeader
         crumbs={[{ label: "Assessments", href: "/portal/assessments" }, { label: t.name, href: TOOL_ROUTE(id) }, { label: "Submitted" }]}
         leading={
@@ -28,39 +28,44 @@ export function Complete({ raw }: { raw: string }) {
         }
         title={`${t.name} submitted`}
         description={`We've received your responses. A confirmation is on its way to ${ANANYA.email}.`}
+        actions={<Button href="/portal">Back to overview</Button>}
       />
-      <Panel className="px-4 py-1">
-        <DescriptionList
-          items={[
-            ["Reference", <span key="r" className="font-mono text-[13px]">{`${ANANYA.id}-${id.toUpperCase()}-0930`}</span>],
-            ["Submitted", "Wed 30 Sep 2026"],
-            ["Progress", `${doneCount} of ${TOOLS.length} assessments complete`],
-          ]}
-        />
-      </Panel>
-      {id === "case" && (
-        <Callout tone="accent" icon={Unlock} className="mt-4">
-          The in-basket exercise is now unlocked.
-        </Callout>
-      )}
-      {next && (
-        <Panel className="mt-6">
-          <PanelHeader title="Up next" />
-          <Link href={TOOL_ROUTE(next.id)} className="group flex items-center gap-3 px-4 py-3 transition hover:bg-zinc-50">
-            <ToolIcon name={next.icon} size="sm" />
-            <div className="flex-1">
-              <div className="text-[13.5px] font-medium">{next.name}</div>
-              <div className="text-xs text-zinc-500">
-                {next.mode} · {next.dur} min
-              </div>
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        <div className="flex flex-col gap-4">
+          <Panel>
+            <PanelHeader title="Your submission" />
+            <div className="px-4 py-1">
+              <DescriptionList
+                items={[
+                  ["Reference", <span key="r" className="font-mono text-[13px]">{`${ANANYA.id}-${id.toUpperCase()}-0930`}</span>],
+                  ["Submitted", "Wed 30 Sep 2026"],
+                  ["Progress", `${doneCount} of ${TOOLS.length} assessments complete`],
+                ]}
+              />
             </div>
-            <ChevronRight className="size-4 text-zinc-300 group-hover:text-zinc-900" />
-          </Link>
-        </Panel>
-      )}
-      <Button className="mt-6" href="/portal">
-        Back to overview
-      </Button>
-    </div>
+          </Panel>
+          {id === "case" && (
+            <Callout tone="accent" icon={Unlock}>
+              The in-basket exercise is now unlocked.
+            </Callout>
+          )}
+        </div>
+        {next && (
+          <Panel>
+            <PanelHeader title="Up next" />
+            <Link href={TOOL_ROUTE(next.id)} className="group flex items-center gap-3 px-4 py-3 transition hover:bg-zinc-50">
+              <ToolIcon name={next.icon} size="sm" />
+              <div className="flex-1">
+                <div className="text-[13.5px] font-medium">{next.name}</div>
+                <div className="text-xs text-zinc-500">
+                  {next.mode} · {next.dur} min
+                </div>
+              </div>
+              <ChevronRight className="size-4 text-zinc-300 group-hover:text-zinc-900" />
+            </Link>
+          </Panel>
+        )}
+      </div>
+    </>
   );
 }

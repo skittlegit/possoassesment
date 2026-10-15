@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Bell, Building2, CircleHelp, ClipboardList, CornerDownLeft, FileText, Globe, LogOut, Palette, PenLine, Search, Settings, ShieldCheck, UserRound, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, Bell, Building2, Check, CircleHelp, ClipboardList, CornerDownLeft, FileText, Globe, LogOut, PenLine, Search, Settings, UserRound, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -46,20 +46,24 @@ const ME: Record<Role, { name: string; email: string; initials: string; workspac
   participant: { name: "Ananya Rao", email: "ananya.rao@deloitte.com", initials: "AR", workspace: "Junior Managers Assessment Centre" },
 };
 
-const STAFF_NOTIFS = [
-  ["Score discrepancy flagged · Ananya Rao, Leading People", "2h"],
-  ["Rahul Bhat is 3 days overdue on the in-basket", "5h"],
-  ["Rohan Mehta completed all online tools", "1d"],
-  ["Manoj Kumar's BEI moved to today 10:30", "1d"],
-];
-
-const NOTIFS: Record<Role, string[][]> = {
-  admin: STAFF_NOTIFS,
-  assessor: STAFF_NOTIFS,
+/* [text, age, where it leads] */
+const NOTIFS: Record<Role, [string, string, string][]> = {
+  admin: [
+    ["Score discrepancy flagged · Ananya Rao, Leading People", "2h", "/admin/engagements/deloitte-jmac-c3/scoring"],
+    ["Rahul Bhat is 3 days overdue on the in-basket", "5h", "/admin/participants/P-1264"],
+    ["Rohan Mehta completed all online tools", "1d", "/admin/participants/P-1242"],
+    ["Manoj Kumar's BEI moved to today 10:30", "1d", "/admin/engagements/deloitte-jmac-c3/participants"],
+  ],
+  assessor: [
+    ["Score discrepancy flagged · Ananya Rao, Leading People", "2h", "/assessor/calibration/f-301"],
+    ["Rahul Bhat is 3 days overdue on the in-basket", "5h", "/assessor/participants/P-1264"],
+    ["Rohan Mehta completed all online tools", "1d", "/assessor/queue"],
+    ["Manoj Kumar's BEI moved to today 10:30", "1d", "/assessor/sessions"],
+  ],
   participant: [
-    ["Book your BEI slot by Mon 5 Oct", "1h"],
-    ["Role play confirmed for Tue 6 Oct, 11:00", "1d"],
-    ["4 of 7 raters have completed your 360°", "1d"],
+    ["Book your BEI slot by Mon 5 Oct", "1h", "/portal/assessments/bei"],
+    ["Role play confirmed for Tue 6 Oct, 11:00", "1d", "/portal/schedule"],
+    ["4 of 7 raters have completed your 360°", "1d", "/portal/assessments/f360"],
   ],
 };
 
@@ -67,7 +71,10 @@ export function StaffShell({ role, children }: { role: Role; children: ReactNode
   const path = usePathname();
   const [palette, setPalette] = useState(false);
   const me = ME[role];
-  const { branding, setBranding, toast } = useApp();
+  const { toast } = useApp();
+  const [read, setRead] = useState<string[]>([]);
+  const [lang, setLang] = useState("EN");
+  const unread = NOTIFS[role].filter(([t]) => !read.includes(t)).length;
   const isP = role === "participant";
 
   useEffect(() => {
@@ -90,13 +97,12 @@ export function StaffShell({ role, children }: { role: Role; children: ReactNode
           </Link>
           <span className="text-zinc-300">/</span>
           <span className="flex min-w-0 items-center gap-2 text-[13.5px] font-medium">
-            {isP && branding ? (
-              <ClientLogo className="text-[16px]" />
-            ) : (
-              <span className="grid size-5 shrink-0 place-items-center rounded bg-zinc-900 text-[10px] font-bold text-white">{isP ? "D" : role === "admin" ? "P" : "A"}</span>
-            )}
-            {isP && !branding && <span className="hidden text-zinc-500 md:inline">Deloitte ·</span>}
-            {isP && branding && <span className="text-zinc-300">/</span>}
+            {isP ? (
+              <>
+                <ClientLogo className="text-[16px]" />
+                <span className="text-zinc-300">/</span>
+              </>
+            ) : null}
             <span className="truncate">{me.workspace}</span>
             <span className="rounded border border-zinc-200 px-1 font-mono text-[10px] uppercase tracking-wide text-zinc-500">{role}</span>
           </span>
@@ -108,19 +114,27 @@ export function StaffShell({ role, children }: { role: Role; children: ReactNode
                 trigger={() => (
                   <button className="flex h-8 items-center gap-1.5 rounded-md px-2 text-[13px] text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900" aria-label="Language">
                     <Globe className="size-4" />
-                    <span className="max-sm:hidden">EN</span>
+                    <span className="max-sm:hidden">{lang}</span>
                   </button>
                 )}
               >
                 {(close) => (
                   <>
                     <MenuLabel>Language</MenuLabel>
-                    {["English", "हिन्दी", "తెలుగు", "தமிழ்", "বাংলা"].map((l) => (
+                    {[
+                      ["EN", "English"],
+                      ["HI", "हिन्दी"],
+                      ["TE", "తెలుగు"],
+                      ["TA", "தமிழ்"],
+                      ["BN", "বাংলা"],
+                    ].map(([code, l]) => (
                       <MenuItem
-                        key={l}
+                        key={code}
+                        hint={lang === code ? <Check className="size-3.5 text-zinc-500" /> : undefined}
                         onClick={() => {
                           close();
-                          toast("Language set to " + l);
+                          setLang(code);
+                          if (code !== "EN") toast(`Instructions will show in ${l}. Assessment content stays in English.`);
                         }}
                       >
                         {l}
@@ -143,20 +157,38 @@ export function StaffShell({ role, children }: { role: Role; children: ReactNode
               trigger={() => (
                 <button className="relative grid size-8 place-items-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900" aria-label="Notifications">
                   <Bell className="size-4" />
-                  <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-accent" />
+                  {unread > 0 && <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full bg-accent" />}
                 </button>
               )}
             >
-              {() => (
+              {(close) => (
                 <>
-                  <MenuLabel>Notifications</MenuLabel>
-                  {NOTIFS[role].map(([t, w]) => (
-                    <div key={t} className="flex gap-2.5 rounded-md px-2 py-2 text-[13px] hover:bg-zinc-50">
-                      <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent" />
-                      <span className="flex-1 text-zinc-700">{t}</span>
-                      <span className="font-mono text-[11px] text-zinc-400">{w}</span>
-                    </div>
-                  ))}
+                  <div className="flex items-center pr-1">
+                    <MenuLabel>Notifications</MenuLabel>
+                    {unread > 0 && (
+                      <button type="button" onClick={() => setRead(NOTIFS[role].map(([t]) => t))} className="ml-auto pt-1 text-xs font-medium text-zinc-500 hover:text-zinc-900">
+                        Mark all as read
+                      </button>
+                    )}
+                  </div>
+                  {NOTIFS[role].map(([t, w, href]) => {
+                    const isRead = read.includes(t);
+                    return (
+                      <Link
+                        key={t}
+                        href={href}
+                        onClick={() => {
+                          setRead((r) => (r.includes(t) ? r : [...r, t]));
+                          close();
+                        }}
+                        className="flex gap-2.5 rounded-md px-2 py-2 text-[13px] hover:bg-zinc-100"
+                      >
+                        <span className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", isRead ? "bg-transparent" : "bg-accent")} />
+                        <span className={cn("flex-1", isRead ? "text-zinc-500" : "text-zinc-800")}>{t}</span>
+                        <span className="font-mono text-[11px] text-zinc-400">{w}</span>
+                      </Link>
+                    );
+                  })}
                 </>
               )}
             </Menu>
@@ -173,20 +205,7 @@ export function StaffShell({ role, children }: { role: Role; children: ReactNode
                   ? (close) => (
                       <>
                         <MenuItem icon={UserRound} href="/portal/profile" onClick={close}>
-                          Profile & preferences
-                        </MenuItem>
-                        <MenuItem icon={ShieldCheck} href="/portal/profile#privacy" onClick={close}>
-                          Privacy & consent
-                        </MenuItem>
-                        <MenuItem
-                          icon={Palette}
-                          onClick={() => {
-                            setBranding(!branding);
-                            close();
-                          }}
-                          hint={<span className="font-mono text-[10.5px] text-zinc-400">{branding ? "ON" : "OFF"}</span>}
-                        >
-                          Client branding
+                          Profile & privacy
                         </MenuItem>
                       </>
                     )
@@ -278,7 +297,7 @@ function CommandPalette({ onClose, role }: { onClose: () => void; role: Role }) 
     if (role === "participant") {
       return [
         ...pages,
-        { label: "Profile & preferences", href: "/portal/profile", icon: UserRound, group: "Pages" },
+        { label: "Profile & privacy", href: "/portal/profile", icon: UserRound, group: "Pages" },
         ...TOOLS.map((t) => ({ label: t.name, sub: t.type, href: TOOL_ROUTE(t.id), icon: ClipboardList, group: "Assessments" })),
       ];
     }

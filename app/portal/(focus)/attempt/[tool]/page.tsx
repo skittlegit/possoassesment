@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AiChat } from "@/components/ai-chat";
+import { PageSkeleton } from "@/components/ui";
 import { SELF_PACED, type ToolId } from "@/lib/data";
 import { CasePlayer } from "./case";
 import { InBasketPlayer } from "./inbasket";
@@ -22,7 +23,7 @@ const PLAYERS: Partial<Record<ToolId, React.ComponentType>> = {
   sim: SimPlayer,
 };
 
-export default async function Attempt({ params }: PageProps<"/portal/attempt/[tool]">) {
+async function AttemptContent({ params }: { params: PageProps<"/portal/attempt/[tool]">["params"] }) {
   const { tool } = await params;
   if (!SELF_PACED.includes(tool as ToolId)) notFound();
   if (tool === "aibei" || tool === "airp") return <AiChat kind={tool} />;
@@ -30,6 +31,14 @@ export default async function Attempt({ params }: PageProps<"/portal/attempt/[to
   return (
     <Suspense>
       <Player />
+    </Suspense>
+  );
+}
+
+export default function Attempt({ params }: PageProps<"/portal/attempt/[tool]">) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <AttemptContent params={params} />
     </Suspense>
   );
 }

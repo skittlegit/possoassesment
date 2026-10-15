@@ -4,7 +4,7 @@ import { Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { ClientMark } from "@/components/domain";
 import { useApp } from "@/components/providers";
-import { Badge, Button, Field, Input, Modal, PageHeader, Panel, RowLink, Select, Table, Td, Th, Tr } from "@/components/ui";
+import { Badge, Button, EmptyState, Field, Input, Modal, PageHeader, Panel, RowLink, Select, Table, Td, Th, Tr } from "@/components/ui";
 import { CLIENTS, ENGAGEMENTS, ROSTERS } from "@/lib/org";
 
 export default function Clients() {
@@ -80,6 +80,11 @@ export default function Clients() {
             })}
           </tbody>
         </Table>
+        {rows.length === 0 && (
+          <EmptyState icon={Search} title="No clients match">
+            Try a different name or industry.
+          </EmptyState>
+        )}
       </Panel>
 
       <Modal

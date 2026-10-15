@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   MessagesSquare,
   Mic,
+  MoreHorizontal,
   SlidersHorizontal,
   Target,
   UserRound,
@@ -156,7 +157,7 @@ export function PanelHeader({ title, description, actions, className }: { title:
 export function Section({ title, description, actions, children, className }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <section className={cn("mb-10", className)}>
-      <div className="mb-3 flex flex-wrap items-end gap-3">
+      <div className="mb-3 flex min-h-8 flex-wrap items-center gap-3">
         <div className="min-w-0">
           <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>
           {description && <p className="mt-0.5 text-[13px] text-zinc-500">{description}</p>}
@@ -189,7 +190,20 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
   );
 }
 
-export function PageHeader({ crumbs, title, description, actions, meta, leading }: { crumbs?: Crumb[]; title: ReactNode; description?: ReactNode; actions?: ReactNode; meta?: ReactNode; leading?: ReactNode }) {
+const AREA: [string, string][] = [
+  ["/admin", "Admin · PossoBuild"],
+  ["/assessor", "Assessor · PossoBuild"],
+  ["/portal", "Assessment portal"],
+];
+
+/* `docTitle` names the browser tab when the visible title isn't plain text (or isn't a good tab name, like a greeting). */
+export function PageHeader({ crumbs, title, description, actions, meta, leading, docTitle }: { crumbs?: Crumb[]; title: ReactNode; description?: ReactNode; actions?: ReactNode; meta?: ReactNode; leading?: ReactNode; docTitle?: string }) {
+  const path = usePathname();
+  const name = docTitle ?? (typeof title === "string" ? title : undefined);
+  useEffect(() => {
+    const area = AREA.find(([p]) => path.startsWith(p))?.[1] ?? "PossoBuild";
+    if (name) document.title = `${name} · ${area}`;
+  }, [name, path]);
   return (
     <div className="mb-8">
       {crumbs && (
@@ -200,8 +214,8 @@ export function PageHeader({ crumbs, title, description, actions, meta, leading 
       <div className="flex flex-wrap items-start gap-4">
         {leading}
         <div className="min-w-0 flex-1">
-          <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.02em]">{title}</h1>
-          {description && <p className="mt-1.5 max-w-3xl text-[14px] leading-relaxed text-zinc-500">{description}</p>}
+          <h1 className="text-balance text-[26px] font-semibold leading-tight tracking-[-0.02em]">{title}</h1>
+          {description && <p className="mt-1.5 max-w-3xl text-pretty text-[14px] leading-relaxed text-zinc-500">{description}</p>}
           {meta && <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-zinc-500">{meta}</div>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -385,22 +399,29 @@ export function Field({ label, hint, children, className }: { label?: ReactNode;
   );
 }
 
-const inputCls = "w-full rounded-md border border-zinc-200 bg-white px-3 text-[13.5px] text-zinc-900 shadow-[0_1px_1px_rgba(0,0,0,0.02)] outline-none transition placeholder:text-zinc-400 focus:border-accent focus:ring-3 focus:ring-accent-ring";
+const inputCls = "rounded-md border border-zinc-200 bg-white px-3 text-[13.5px] text-zinc-900 shadow-[0_1px_1px_rgba(0,0,0,0.02)] outline-none transition placeholder:text-zinc-400 focus:border-accent focus:ring-3 focus:ring-accent-ring";
+
+/* Form controls are full width and 36px tall unless the caller sets its own width or height
+   (cn doesn't merge conflicting utilities, so the defaults are left out instead). */
+function fieldCls(className: string | undefined, extra: string, defaultHeight = "h-9") {
+  const has = (prefix: string) => (className ?? "").split(/\s+/).some((c) => c.startsWith(`${prefix}-`));
+  return cn(inputCls, !has("w") && "w-full", !has("h") && defaultHeight, extra, className);
+}
 
 export function Input({ className, ...rest }: ComponentProps<"input">) {
-  return <input className={cn(inputCls, "h-9", className)} {...rest} />;
+  return <input className={fieldCls(className, "")} {...rest} />;
 }
 
 export function Select({ className, children, ...rest }: ComponentProps<"select">) {
   return (
-    <select className={cn(inputCls, "h-9 pr-8", className)} {...rest}>
+    <select className={fieldCls(className, "pr-8")} {...rest}>
       {children}
     </select>
   );
 }
 
 export function Textarea({ className, ...rest }: ComponentProps<"textarea">) {
-  return <textarea className={cn(inputCls, "py-2 leading-relaxed", className)} {...rest} />;
+  return <textarea className={fieldCls(className, "py-2 leading-relaxed", "")} {...rest} />;
 }
 
 export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label?: string }) {
@@ -418,7 +439,8 @@ export function SettingRow({ title, description, children }: { title: ReactNode;
         <div className="text-[13.5px] font-medium">{title}</div>
         {description && <div className="text-[12.5px] text-zinc-500">{description}</div>}
       </div>
-      {children}
+      {/* Own box so full-width controls (Select, Input) size to their content instead of wrapping onto a new line. */}
+      <div className="flex shrink-0 items-center gap-2">{children}</div>
     </div>
   );
 }
@@ -459,29 +481,42 @@ export function Modal({ open, onClose, title, description, children, footer, wid
   );
 }
 
+/* Dropdown menu. It's positioned against the viewport so it isn't clipped by scrolling tables or panels,
+   opens upwards near the bottom of the screen, and closes on outside click, Escape or scroll. */
 export function Menu({ trigger, children, align = "right", width = 220 }: { trigger: (open: boolean) => ReactNode; children: (close: () => void) => ReactNode; align?: "left" | "right"; width?: number }) {
-  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<{ top?: number; bottom?: number; left: number } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
+  const open = pos !== null;
   useEffect(() => {
     if (!open) return;
-    const h = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
-    const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const close = () => setPos(null);
+    const h = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && !pop.current?.contains(e.target as Node) && close();
+    const k = (e: KeyboardEvent) => e.key === "Escape" && close();
+    const sc = (e: Event) => !pop.current?.contains(e.target as Node) && close();
     document.addEventListener("mousedown", h);
     document.addEventListener("keydown", k);
+    window.addEventListener("scroll", sc, true);
+    window.addEventListener("resize", close);
     return () => {
       document.removeEventListener("mousedown", h);
       document.removeEventListener("keydown", k);
+      window.removeEventListener("scroll", sc, true);
+      window.removeEventListener("resize", close);
     };
   }, [open]);
+  const toggle = () => {
+    if (open || !ref.current) return setPos(null);
+    const r = ref.current.getBoundingClientRect();
+    const left = Math.max(8, Math.min(window.innerWidth - width - 8, align === "right" ? r.right - width : r.left));
+    setPos(r.bottom > window.innerHeight - 280 ? { bottom: window.innerHeight - r.top + 6, left } : { top: r.bottom + 6, left });
+  };
   return (
     <div ref={ref} className="relative">
-      <div onClick={() => setOpen((o) => !o)}>{trigger(open)}</div>
-      {open && (
-        <div
-          className={cn("absolute top-full z-50 mt-1.5 rounded-lg border border-zinc-200 bg-white p-1 shadow-[0_12px_32px_rgba(0,0,0,0.12)]", align === "right" ? "right-0" : "left-0")}
-          style={{ width, animation: "rise .12s ease-out" }}
-        >
-          {children(() => setOpen(false))}
+      <div onClick={toggle}>{trigger(open)}</div>
+      {pos && (
+        <div ref={pop} className="fixed z-80 max-h-[70vh] overflow-auto rounded-lg border border-zinc-200 bg-white p-1 shadow-[0_12px_32px_rgba(0,0,0,0.12)]" style={{ width, ...pos, animation: "rise .12s ease-out" }}>
+          {children(() => setPos(null))}
         </div>
       )}
     </div>
@@ -505,6 +540,66 @@ export function MenuItem({ icon: Icon, children, href, onClick, hint, danger }: 
     <button type="button" className={cls} onClick={onClick}>
       {inner}
     </button>
+  );
+}
+
+export type RowAction = { label: string; icon?: LucideIcon; href?: string; onClick?: () => void; danger?: boolean };
+
+/* The "⋯" menu at the end of a table row. Danger actions are separated from the rest. */
+export function RowActions({ items }: { items: RowAction[] }) {
+  const safe = items.filter((a) => !a.danger);
+  const danger = items.filter((a) => a.danger);
+  return (
+    <Menu width={200} trigger={() => <IconButton icon={MoreHorizontal} label="Actions" />}>
+      {(close) => (
+        <>
+          {[safe, danger].map((group, g) =>
+            group.length ? (
+              <Fragment key={g}>
+                {g === 1 && safe.length > 0 && <MenuDivider />}
+                {group.map((a) => (
+                  <MenuItem
+                    key={a.label}
+                    icon={a.icon}
+                    href={a.href}
+                    danger={a.danger}
+                    onClick={() => {
+                      close();
+                      a.onClick?.();
+                    }}
+                  >
+                    {a.label}
+                  </MenuItem>
+                ))}
+              </Fragment>
+            ) : null,
+          )}
+        </>
+      )}
+    </Menu>
+  );
+}
+
+/* A button that opens the file picker and reports the chosen file's name. */
+export function UploadButton({ onFile, accept, children, ...rest }: Omit<ButtonProps, "onClick"> & { onFile: (name: string) => void; accept?: string }) {
+  const ref = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <input
+        ref={ref}
+        type="file"
+        accept={accept}
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) onFile(f.name);
+          e.target.value = "";
+        }}
+      />
+      <Button {...rest} onClick={() => ref.current?.click()}>
+        {children}
+      </Button>
+    </>
   );
 }
 
@@ -573,4 +668,19 @@ export function ToolIcon({ name, className, size = "md" }: { name: ToolIconName;
 
 export function toolIcon(name: ToolIconName) {
   return TOOL_ICONS[name];
+}
+
+/* Placeholder for a page while its URL data resolves (used by the loading.tsx files). */
+export function PageSkeleton() {
+  const bar = "animate-pulse rounded-md bg-zinc-200/70";
+  return (
+    <div aria-busy="true" aria-label="Loading">
+      <div className={cn(bar, "h-8 w-72")} />
+      <div className={cn(bar, "mt-3 h-4 w-md max-w-full")} />
+      <div className="mt-10 grid gap-10 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className={cn(bar, "h-80")} />
+        <div className={cn(bar, "h-56")} />
+      </div>
+    </div>
+  );
 }

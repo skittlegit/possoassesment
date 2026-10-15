@@ -19,9 +19,9 @@ export function ParticipantActivity({ pid }: { pid: string }) {
           ["28 Sep, 09:00", "System", "Invitation delivered"],
         ];
   return (
-    <Panel className="max-w-3xl divide-y divide-zinc-100">
+    <Panel className="divide-y divide-zinc-100">
       {events.map(([t, who, what]) => (
-        <div key={t} className="grid grid-cols-[120px_1fr] gap-4 px-4 py-3 text-[13.5px]">
+        <div key={t} className="grid grid-cols-[120px_1fr] gap-6 px-4 py-3 text-[13.5px]">
           <span className="font-mono text-xs text-zinc-400">{t}</span>
           <span>
             <span className="font-medium">{who}</span> <span className="text-zinc-600">· {what}</span>

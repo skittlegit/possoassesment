@@ -1,8 +1,9 @@
 "use client";
 
-import { Check, Minus, MoreHorizontal, Plus } from "lucide-react";
+import { Check, KeyRound, Mail, Minus, Plus, UserCog, UserX } from "lucide-react";
+import { useState } from "react";
 import { useApp } from "@/components/providers";
-import { Avatar, Badge, Button, IconButton, Panel, Section, Table, Td, Th, Tr } from "@/components/ui";
+import { Avatar, Badge, Button, Field, Input, Modal, Panel, RowActions, Section, Select, Table, Td, Th, Tr } from "@/components/ui";
 import { client } from "@/lib/org";
 
 const ROLES = ["Admin", "Assessor", "Role-player", "Participant", "Client viewer"];
@@ -20,6 +21,8 @@ const PERMS: [string, number[]][] = [
 export function Access({ id }: { id: string }) {
   const c = client(id)!;
   const { toast } = useApp();
+  const [inviting, setInviting] = useState(false);
+  const [removed, setRemoved] = useState<string[]>([]);
   const people: [string, string, string, string][] = [
     ["Priya Shah", "Admin", "PossoBuild", "Owner"],
     ["Meera Iyer", "Assessor", "PossoBuild", "Lead"],
@@ -35,7 +38,7 @@ export function Access({ id }: { id: string }) {
         title="People with access"
         description="Who can see this client's data. Client viewers only see released reports and dashboards."
         actions={
-          <Button size="sm" variant="primary" icon={Plus} onClick={() => toast("Invite sent")}>
+          <Button size="sm" variant="primary" icon={Plus} onClick={() => setInviting(true)}>
             Invite
           </Button>
         }
@@ -52,7 +55,7 @@ export function Access({ id }: { id: string }) {
               </tr>
             </thead>
             <tbody>
-              {people.map(([n, r, o, tag]) => (
+              {people.filter(([n]) => !removed.includes(n)).map(([n, r, o, tag]) => (
                 <Tr key={n}>
                   <Td>
                     <div className="flex items-center gap-2.5">
@@ -65,7 +68,26 @@ export function Access({ id }: { id: string }) {
                   <Td className="text-zinc-500">{o}</Td>
                   <Td>{r === "Client viewer" ? <span className="text-zinc-400">Optional</span> : <Badge tone="ok">Enforced</Badge>}</Td>
                   <Td>
-                    <IconButton icon={MoreHorizontal} label="Actions" />
+                    <RowActions
+                      items={[
+                        { label: "Change role", icon: UserCog, onClick: () => toast(`Role change for ${n} sent for approval`) },
+                        { label: "Reset 2-step verification", icon: KeyRound, onClick: () => toast(`${n} will set up 2-step verification at next sign-in`) },
+                        { label: "Resend invite", icon: Mail, onClick: () => toast(`Invite resent to ${n}`) },
+                        ...(tag === "Owner"
+                          ? []
+                          : [
+                              {
+                                label: "Remove access",
+                                icon: UserX,
+                                danger: true,
+                                onClick: () => {
+                                  setRemoved((x) => [...x, n]);
+                                  toast(`${n} no longer has access to ${c.short}`);
+                                },
+                              },
+                            ]),
+                      ]}
+                    />
                   </Td>
                 </Tr>
               ))}
@@ -101,6 +123,42 @@ export function Access({ id }: { id: string }) {
           </Table>
         </Panel>
       </Section>
+      <Modal
+        open={inviting}
+        onClose={() => setInviting(false)}
+        title={`Invite someone to ${c.short}`}
+        description="They get an email to set a password and turn on 2-step verification."
+        footer={
+          <>
+            <Button onClick={() => setInviting(false)}>Cancel</Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                setInviting(false);
+                toast("Invitation sent");
+              }}
+            >
+              Send invitation
+            </Button>
+          </>
+        }
+      >
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Full name">
+            <Input placeholder="Full name" />
+          </Field>
+          <Field label="Work email">
+            <Input placeholder="name@company.com" />
+          </Field>
+          <Field label="Role" className="sm:col-span-2">
+            <Select defaultValue="Client viewer">
+              {ROLES.filter((r) => r !== "Participant").map((r) => (
+                <option key={r}>{r}</option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+      </Modal>
     </>
   );
 }

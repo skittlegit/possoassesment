@@ -69,7 +69,7 @@ function Overview() {
 
 export default function PortalSignIn() {
   const router = useRouter();
-  const { toast, branding } = useApp();
+  const { toast } = useApp();
   const [step, setStep] = useState<"email" | "code">("email");
   const otp = useRef<(HTMLInputElement | null)[]>([]);
   const toCode = () => {
@@ -83,11 +83,9 @@ export default function PortalSignIn() {
         brand={<PortalBrand />}
         nav={false}
         right={
-          branding ? (
-            <span className="flex items-center gap-1.5 text-xs text-zinc-400">
-              Powered by <Logo className="origin-left scale-75 text-zinc-500" />
-            </span>
-          ) : null
+          <span className="flex items-center gap-1.5 text-xs text-zinc-400">
+            Powered by <Logo className="origin-left scale-75 text-zinc-500" />
+          </span>
         }
       />
       <main className="flex-1">

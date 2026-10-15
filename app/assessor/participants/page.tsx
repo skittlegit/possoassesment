@@ -1,15 +1,28 @@
 "use client";
 
+import { Search } from "lucide-react";
+import { useState } from "react";
 import { ParticipantStatus } from "@/components/domain";
-import { Avatar, Badge, PageHeader, Panel, Progress, RowLink, Table, Td, Th, Tr } from "@/components/ui";
+import { Avatar, Badge, EmptyState, Input, PageHeader, Panel, Progress, RowLink, Table, Td, Th, Tr } from "@/components/ui";
 import { FLAGS, ROSTERS } from "@/lib/org";
 import { f2 } from "@/lib/scoring";
 
 export default function AssessorParticipants() {
   const roster = ROSTERS["deloitte-jmac-c3"];
+  const [q, setQ] = useState("");
+  const rows = roster.map((p, i) => ({ p, i })).filter(({ p }) => !q || (p.name + p.email + p.fn).toLowerCase().includes(q.toLowerCase()));
   return (
     <>
       <PageHeader title="Participants" description="Deloitte · Junior Managers Assessment Centre, Cohort 3. Write each executive summary once scores are in." />
+      <div className="mb-3 flex items-center gap-2">
+        <div className="relative w-64">
+          <Search className="absolute left-2.5 top-2.5 size-4 text-zinc-400" />
+          <Input className="pl-8" placeholder="Search name, email or function" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
+        <span className="ml-auto font-mono text-xs text-zinc-500">
+          {rows.length} of {roster.length}
+        </span>
+      </div>
       <Panel>
         <Table minWidth={820}>
           <thead>
@@ -23,7 +36,7 @@ export default function AssessorParticipants() {
             </tr>
           </thead>
           <tbody>
-            {roster.map((p, i) => {
+            {rows.map(({ p, i }) => {
               const flagged = FLAGS.some((f) => f.pid === p.id && f.open);
               const scoredPct = p.status === "complete" ? 100 - ((i * 7) % 30) : Math.round(p.prog * 0.6);
               return (
@@ -61,6 +74,11 @@ export default function AssessorParticipants() {
             })}
           </tbody>
         </Table>
+        {rows.length === 0 && (
+          <EmptyState icon={Search} title="No participants match">
+            Try a different name, email or function.
+          </EmptyState>
+        )}
       </Panel>
     </>
   );

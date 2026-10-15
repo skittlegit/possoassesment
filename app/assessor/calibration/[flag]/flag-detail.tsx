@@ -34,7 +34,7 @@ export function FlagDetail({ id }: { id: string }) {
           </>
         }
       />
-      <div className="grid items-start gap-8 xl:grid-cols-[1.3fr_1fr]">
+      <div className="grid grid-cols-1 items-start gap-10 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Panel>
           <PanelHeader title="Ratings and evidence" />
           <div className="divide-y divide-zinc-100">

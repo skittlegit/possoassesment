@@ -1,10 +1,10 @@
 "use client";
 
-import { Check, FileSpreadsheet, Upload } from "lucide-react";
+import { Check, Download, FileSpreadsheet, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useApp } from "@/components/providers";
-import { Badge, Button, cn, Field, Input, PageHeader, Panel, Select, SettingRow, SourceBadge, Textarea, ToggleSetting, ToolIcon } from "@/components/ui";
+import { Badge, Button, cn, Field, Input, PageHeader, Panel, Select, SettingRow, SourceBadge, Textarea, ToggleSetting, ToolIcon, UploadButton } from "@/components/ui";
 import { TOOLS } from "@/lib/data";
 import { CLIENTS } from "@/lib/org";
 
@@ -20,12 +20,13 @@ export default function NewEngagement() {
   const router = useRouter();
   const { toast } = useApp();
   const [step, setStep] = useState(0);
+  const [file, setFile] = useState("sagar_wave2_nominees.csv");
   const [picked, setPicked] = useState<string[]>(TOOLS.filter((t) => t.id !== "f360").map((t) => t.id));
 
   return (
     <>
       <PageHeader crumbs={[{ label: "Engagements", href: "/admin/engagements" }, { label: "New engagement" }]} title="New engagement" description="Set up a client project in five steps. You can save a draft at any point." />
-      <div className="grid items-start gap-10 lg:grid-cols-[240px_1fr]">
+      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[240px_1fr]">
         <ol className="flex flex-col gap-1 lg:sticky lg:top-36">
           {STEPS.map(([t, d], i) => (
             <li key={t}>
@@ -42,7 +43,7 @@ export default function NewEngagement() {
           ))}
         </ol>
 
-        <div className="max-w-3xl">
+        <div className="min-w-0">
           <Panel className="p-6">
             {step === 0 && (
               <div className="grid gap-5 sm:grid-cols-2">
@@ -92,11 +93,11 @@ export default function NewEngagement() {
             {step === 1 && (
               <>
                 <p className="mb-4 text-[13.5px] text-zinc-500">Pick the tools for this battery. Order, unlock rules and timings can be refined in the battery builder.</p>
-                <div className="divide-y divide-zinc-100 rounded-lg border border-zinc-200">
+                <div className="grid gap-px overflow-hidden rounded-lg border border-zinc-200 bg-zinc-100 md:grid-cols-2">
                   {TOOLS.map((t) => {
                     const on = picked.includes(t.id);
                     return (
-                      <label key={t.id} className="flex cursor-pointer items-center gap-3 px-3.5 py-3 hover:bg-zinc-50">
+                      <label key={t.id} className="flex cursor-pointer items-center gap-3 bg-white px-3.5 py-3 hover:bg-zinc-50 md:odd:last:col-span-2">
                         <input type="checkbox" checked={on} onChange={() => setPicked((p) => (on ? p.filter((x) => x !== t.id) : [...p, t.id]))} className="size-4" />
                         <ToolIcon name={t.icon} size="sm" />
                         <div className="min-w-0 flex-1">
@@ -122,14 +123,19 @@ export default function NewEngagement() {
                   <Upload className="mx-auto size-5 text-zinc-400" />
                   <p className="mt-2 font-medium">Drop a CSV or Excel file</p>
                   <p className="text-[13px] text-zinc-500">Name, email, function, location, level, manager email (for 360)</p>
-                  <Button size="sm" className="mt-4">
-                    Download template
-                  </Button>
+                  <div className="mt-4 flex justify-center gap-2">
+                    <Button size="sm" icon={Download} onClick={() => toast("participant_template.csv downloaded")}>
+                      Download template
+                    </Button>
+                    <UploadButton size="sm" variant="primary" icon={Upload} accept=".csv,.xlsx" onFile={(f) => setFile(f)}>
+                      Choose file
+                    </UploadButton>
+                  </div>
                 </div>
                 <div className="mt-4 flex items-center gap-3 rounded-lg border border-zinc-200 px-3.5 py-3">
                   <FileSpreadsheet className="size-5 text-emerald-600" />
                   <div className="flex-1">
-                    <div className="text-[13.5px] font-medium">sagar_wave2_nominees.csv</div>
+                    <div className="text-[13.5px] font-medium">{file}</div>
                     <div className="text-xs text-zinc-500">40 rows · 7 columns · 2 need fixing</div>
                   </div>
                   <Badge tone="warn">Review</Badge>

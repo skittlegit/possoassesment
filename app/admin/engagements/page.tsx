@@ -3,7 +3,7 @@
 import { Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { ClientMark, StageBadge } from "@/components/domain";
-import { Button, Input, PageHeader, Panel, Progress, RowLink, Segmented, Table, Td, Th, Tr } from "@/components/ui";
+import { Button, EmptyState, Input, PageHeader, Panel, Progress, RowLink, Segmented, Table, Td, Th, Tr } from "@/components/ui";
 import { client, ENGAGEMENTS, type Stage } from "@/lib/org";
 
 export default function Engagements() {
@@ -89,6 +89,11 @@ export default function Engagements() {
             ))}
           </tbody>
         </Table>
+        {rows.length === 0 && (
+          <EmptyState icon={Search} title="No engagements match">
+            Try a different name, client or stage.
+          </EmptyState>
+        )}
       </Panel>
     </>
   );

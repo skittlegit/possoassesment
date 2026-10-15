@@ -1,7 +1,8 @@
 "use client";
 
+import { Inbox } from "lucide-react";
 import { useState } from "react";
-import { Avatar, Badge, PageHeader, Panel, RowLink, Segmented, SourceBadge, Table, Td, Th, ToolIcon, Tr, type Tone } from "@/components/ui";
+import { Avatar, Badge, EmptyState, PageHeader, Panel, RowLink, Segmented, SourceBadge, Table, Td, Th, ToolIcon, Tr, type Tone } from "@/components/ui";
 import { QUEUE, tool } from "@/lib/data";
 
 export default function Queue() {
@@ -70,6 +71,11 @@ export default function Queue() {
             })}
           </tbody>
         </Table>
+        {rows.length === 0 && (
+          <EmptyState icon={Inbox} title="Nothing to score here">
+            Responses appear here as soon as participants submit them.
+          </EmptyState>
+        )}
       </Panel>
     </>
   );

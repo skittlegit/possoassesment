@@ -1,10 +1,10 @@
 "use client";
 
-import { Download, Lock } from "lucide-react";
+import { Download, History, Lock } from "lucide-react";
 import { useState } from "react";
 import { ClientMark } from "@/components/domain";
 import { useApp } from "@/components/providers";
-import { Avatar, Badge, Button, PageHeader, Panel, Select, Table, Td, Th, Tr } from "@/components/ui";
+import { Avatar, Badge, Button, EmptyState, PageHeader, Panel, Select, Table, Td, Th, Tr } from "@/components/ui";
 import { ACTIVITY, ACTIVITY_LABEL, engagement, type Activity } from "@/lib/org";
 
 export default function Audit() {
@@ -89,6 +89,11 @@ export default function Audit() {
             })}
           </tbody>
         </Table>
+        {rows.length === 0 && (
+          <EmptyState icon={History} title="No events of this type">
+            Choose another event type to see more of the log.
+          </EmptyState>
+        )}
       </Panel>
     </>
   );

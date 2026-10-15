@@ -46,14 +46,22 @@ export function RavensPlayer() {
   const { toast } = useApp();
   const secs = useCountdown(1392);
   const [sel, setSel] = useState<number | null>(null);
+  const [n, setN] = useState(14);
+  const [skipped, setSkipped] = useState<number[]>([]);
+  const TOTAL = 23;
+  const go = (to: number) => {
+    setSel(null);
+    if (to > TOTAL) router.push("/portal/assessments/ravens/complete");
+    else setN(to);
+  };
 
   return (
     <>
-      <PlayerBar tool={tool("ravens")!} progress={practice ? 1 : 14} of={practice ? 2 : 23} label={practice ? "Practice 1 of 2" : "Puzzle 14 of 23"} timer={<Timer secs={practice ? undefined : secs} total={2400} label={practice ? "Practice" : undefined} />} />
+      <PlayerBar tool={tool("ravens")!} progress={practice ? 1 : n} of={practice ? 2 : TOTAL} label={practice ? "Practice 1 of 2" : `Puzzle ${n} of ${TOTAL}`} timer={<Timer secs={practice ? undefined : secs} total={2400} label={practice ? "Practice" : undefined} />} />
       <PlayerBody>
         <div className="w-full max-w-2xl text-center">
           {practice && <PracticeBanner>Practice puzzle · not timed</PracticeBanner>}
-          <QuestionMeta>{practice ? "Practice" : "Puzzle 14"}</QuestionMeta>
+          <QuestionMeta>{practice ? "Practice" : `Puzzle ${n}${skipped.includes(n) ? " · skipped earlier" : ""}`}</QuestionMeta>
           <h2 className="mt-3 text-[22px] font-semibold tracking-tight">Which piece completes the pattern?</h2>
           <div className="mx-auto mt-8 grid w-max grid-cols-3 overflow-hidden rounded-xl border border-zinc-200">
             {Array.from({ length: 9 }, (_, i) => {
@@ -82,10 +90,19 @@ export function RavensPlayer() {
         </div>
       </PlayerBody>
       <PlayerFooter>
-        <Button icon={ArrowLeft}>
+        <Button icon={ArrowLeft} disabled={practice || n <= 1} onClick={() => go(n - 1)}>
           <span className="max-sm:hidden">Previous</span>
         </Button>
-        <Button variant="ghost" className="mx-auto">
+        <Button
+          variant="ghost"
+          className="mx-auto"
+          disabled={practice}
+          onClick={() => {
+            setSkipped((s) => (s.includes(n) ? s : [...s, n]));
+            toast(`Puzzle ${n} skipped. You can come back to it before you submit.`);
+            go(n + 1);
+          }}
+        >
           Skip for now
         </Button>
         {practice ? (
@@ -103,11 +120,12 @@ export function RavensPlayer() {
             variant="primary"
             iconRight={ArrowRight}
             onClick={() => {
-              setSel(null);
-              toast("Answer saved");
+              setSkipped((s) => s.filter((x) => x !== n));
+              toast(n === TOTAL ? "All answers saved" : "Answer saved");
+              go(n + 1);
             }}
           >
-            Next
+            {n === TOTAL ? "Finish" : "Next"}
           </Button>
         )}
       </PlayerFooter>
