@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/ui";
-import { ALL_MEMBERS, member } from "@/lib/org";
+import { member, PRIMARY_ENG, ROSTERS } from "@/lib/org";
 import { ParticipantHeader } from "./participant-header";
 
+/* Prebuild only the demo cohort; other participants render on first visit and are cached.
+   Prebuilding every roster added ~300 pages (and ~10s) to each deploy. */
 export function generateStaticParams() {
-  return ALL_MEMBERS.map((m) => ({ pid: m.id }));
+  return ROSTERS[PRIMARY_ENG].map((m) => ({ pid: m.id }));
 }
 
 async function ParticipantLayoutContent({ children, params }: { params: LayoutProps<"/admin/participants/[pid]">["params"]; children: React.ReactNode }) {
