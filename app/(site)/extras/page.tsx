@@ -106,7 +106,7 @@ export default function Extras() {
       />
       <nav className="mb-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
         {AREAS.map((a) => (
-          <a key={a.id} href={`#${a.id}`} className="text-zinc-500 hover:text-zinc-950">
+          <a key={a.id} href={`#${a.id}`} className="-my-1 py-1 text-zinc-500 hover:text-zinc-950">
             {a.name} <span className="tabular text-zinc-400">{a.items.length}</span>
           </a>
         ))}
@@ -128,7 +128,7 @@ export default function Extras() {
                   <div className="flex items-center gap-3">
                     {ext ? <Badge tone="outline">{ext}</Badge> : <Badge tone="accent">New</Badge>}
                     {href && (
-                      <Link href={href} className="group flex items-center gap-1 text-[13px] font-medium text-zinc-600 hover:text-zinc-950 sm:ml-auto">
+                      <Link href={href} className="group -my-1 flex items-center gap-1 py-1 text-[13px] font-medium text-zinc-600 hover:text-zinc-950 sm:ml-auto">
                         Open
                         <ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" />
                       </Link>

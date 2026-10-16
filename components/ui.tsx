@@ -178,7 +178,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
         <Fragment key={i}>
           {i > 0 && <ChevronRight className="size-3.5 text-zinc-300" />}
           {c.href ? (
-            <Link href={c.href} className="hover:text-zinc-900">
+            <Link href={c.href} className="-my-1 inline-block py-1 hover:text-zinc-900">
               {c.label}
             </Link>
           ) : (
@@ -317,10 +317,38 @@ export function DescriptionList({ items, cols = 1 }: { items: [ReactNode, ReactN
   );
 }
 
-export function Table({ children, className, minWidth }: { children: ReactNode; className?: string; minWidth?: number }) {
+/* Tags each body cell with its role and column header, which globals.css uses to lay rows out as cards on phones.
+   The first headed cell is the card title; unheaded cells before it (checkboxes) sit beside the title, and unheaded
+   cells after it (row menus) sit at the title's right. */
+function labelCells(table: HTMLTableElement) {
+  const heads = [...table.querySelectorAll("thead th")].map((th) => th.textContent?.trim() ?? "");
+  table.querySelectorAll("tbody tr").forEach((tr) => {
+    let primary = -1;
+    [...tr.children].forEach((td, i) => {
+      const label = heads[i] ?? "";
+      if (label && primary < 0) primary = i;
+      td.setAttribute("data-cell", label ? (i === primary ? "primary" : "field") : primary < 0 ? "lead" : "action");
+      if (label && i !== primary) td.setAttribute("data-label", label);
+      else td.removeAttribute("data-label");
+    });
+  });
+}
+
+/* `matrix` keeps a grid layout on phones (scrolling sideways, first column pinned) for tables where each column
+   is a comparison, like competency × tool. Every other table becomes one card per row on phones. */
+export function Table({ children, className, minWidth, matrix }: { children: ReactNode; className?: string; minWidth?: number; matrix?: boolean }) {
+  const ref = useRef<HTMLTableElement>(null);
+  useEffect(() => {
+    const t = ref.current;
+    if (!t || matrix) return;
+    labelCells(t);
+    const mo = new MutationObserver(() => labelCells(t));
+    mo.observe(t, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, [matrix]);
   return (
     <div className="overflow-x-auto">
-      <table className={cn("w-full text-[13.5px]", className)} style={minWidth ? { minWidth } : undefined}>
+      <table ref={ref} role="table" data-layout={matrix ? "matrix" : "stack"} className={cn("w-full text-[13.5px]", className)} style={minWidth ? { minWidth } : undefined}>
         {children}
       </table>
     </div>
@@ -329,7 +357,7 @@ export function Table({ children, className, minWidth }: { children: ReactNode; 
 
 export function Th({ children, className, ...rest }: ComponentProps<"th">) {
   return (
-    <th className={cn("h-9 whitespace-nowrap border-b border-zinc-200 bg-zinc-50/70 px-3 text-left text-xs font-medium text-zinc-500 first:pl-4 last:pr-4", className)} {...rest}>
+    <th role="columnheader" className={cn("h-9 whitespace-nowrap border-b border-zinc-200 bg-zinc-50/70 px-3 text-left text-xs font-medium text-zinc-500 first:pl-4 last:pr-4", className)} {...rest}>
       {children}
     </th>
   );
@@ -337,7 +365,7 @@ export function Th({ children, className, ...rest }: ComponentProps<"th">) {
 
 export function Td({ children, className, ...rest }: ComponentProps<"td">) {
   return (
-    <td className={cn("border-b border-zinc-100 px-3 py-2.5 first:pl-4 last:pr-4 [tr:last-child_&]:border-0", className)} {...rest}>
+    <td role="cell" className={cn("border-b border-zinc-100 px-3 py-2.5 first:pl-4 last:pr-4 [tr:last-child_&]:border-0", className)} {...rest}>
       {children}
     </td>
   );
@@ -348,6 +376,7 @@ export function Tr({ children, className, href, onClick }: { children: ReactNode
   const router = useRouter();
   return (
     <tr
+      role="row"
       onClick={(e) => {
         if ((e.target as HTMLElement).closest("a,button,input,select,textarea,label")) return;
         if (onClick) onClick();
@@ -363,7 +392,7 @@ export function Tr({ children, className, href, onClick }: { children: ReactNode
 /* The accessible link inside a clickable table row. */
 export function RowLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
   return (
-    <Link href={href} className={cn("font-medium text-zinc-900 hover:underline", className)}>
+    <Link href={href} className={cn("-my-[3px] inline-block py-[3px] font-medium text-zinc-900 hover:underline", className)}>
       {children}
     </Link>
   );
@@ -427,8 +456,8 @@ export function Textarea({ className, ...rest }: ComponentProps<"textarea">) {
 
 export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label?: string }) {
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className={cn("relative h-5 w-9 shrink-0 rounded-full transition-colors", on ? "bg-accent" : "bg-zinc-300")}>
-      <span className={cn("absolute top-0.5 size-4 rounded-full bg-white shadow-sm transition-all", on ? "left-[18px]" : "left-0.5")} />
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className={cn("relative h-6 w-10 shrink-0 rounded-full transition-colors", on ? "bg-accent" : "bg-zinc-300")}>
+      <span className={cn("absolute top-0.5 size-5 rounded-full bg-white shadow-sm transition-all", on ? "left-[18px]" : "left-0.5")} />
     </button>
   );
 }

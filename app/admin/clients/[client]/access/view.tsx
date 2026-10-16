@@ -97,7 +97,7 @@ export function Access({ id }: { id: string }) {
       </Section>
       <Section title="Role permissions" description="Default permissions for this client. Custom roles inherit from the closest default.">
         <Panel>
-          <Table minWidth={680}>
+          <Table minWidth={680} matrix>
             <thead>
               <tr>
                 <Th>Permission</Th>

@@ -107,7 +107,7 @@ export function Scoring({ eng }: { eng: string }) {
 
       <Section title="Composite scores" description={`${rows.length} participants with scores`} actions={<Button size="sm" onClick={() => toast("Composites recalculated")}>Recalculate</Button>}>
         <Panel>
-          <Table minWidth={760}>
+          <Table minWidth={760} matrix>
             <thead>
               <tr>
                 <Th>Participant</Th>

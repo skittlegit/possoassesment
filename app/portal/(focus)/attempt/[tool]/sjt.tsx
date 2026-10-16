@@ -55,7 +55,7 @@ export function SjtPlayer() {
             <QuestionMeta>
               Scenario {cur + 1} of {SJT.items.length} · {SJT.org}
             </QuestionMeta>
-            <button onClick={() => setFlags((f) => ({ ...f, [cur]: !f[cur] }))} className={cn("ml-auto flex items-center gap-1.5 text-[13px]", flags[cur] ? "text-amber-700" : "text-zinc-400 hover:text-zinc-700")}>
+            <button onClick={() => setFlags((f) => ({ ...f, [cur]: !f[cur] }))} className={cn("-my-1 ml-auto flex items-center gap-1.5 py-1 text-[13px]", flags[cur] ? "text-amber-700" : "text-zinc-400 hover:text-zinc-700")}>
               <Flag className="size-3.5" /> {flags[cur] ? "Flagged" : "Flag"}
             </button>
           </div>

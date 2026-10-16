@@ -113,7 +113,7 @@ export function SimPlayer() {
                     <div className="text-[14px] font-medium">{l.name}</div>
                     <div className="text-xs text-zinc-500">{l.unit}</div>
                   </div>
-                  <input type="range" min={l.min} max={l.max} value={lev[l.id]} aria-label={l.name} onChange={(e) => setLev((s) => ({ ...s, [l.id]: +e.target.value }))} />
+                  <input type="range" className="h-6" min={l.min} max={l.max} value={lev[l.id]} aria-label={l.name} onChange={(e) => setLev((s) => ({ ...s, [l.id]: +e.target.value }))} />
                   <span className="tabular text-right font-mono text-[15px] font-medium">
                     {l.id === "price" && lev[l.id] > 0 ? "+" : ""}
                     {lev[l.id]}

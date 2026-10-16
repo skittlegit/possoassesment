@@ -56,9 +56,9 @@ export function ParticipantOverview({ pid }: { pid: string }) {
                         </div>
                       </Td>
                       <Td>
-                        <span className="flex items-center gap-1.5 text-[13px]">
+                        <span className="flex flex-wrap items-center gap-x-1.5 text-[13px]">
                           {ST[s][1]}
-                          {ST[s][0]}
+                          <span className="whitespace-nowrap">{ST[s][0]}</span>
                           {isAnanya && s !== "done" && <span className="text-zinc-400">· {tools[t.id].when}</span>}
                         </span>
                       </Td>
@@ -75,9 +75,9 @@ export function ParticipantOverview({ pid }: { pid: string }) {
         </Section>
 
         {isAnanya && (
-          <Section title="Scores by tool" description="Final scores that feed the composite" actions={<Link href={`/admin/engagements/${e.id}/weights`} className="text-[13px] font-medium text-accent hover:underline">Weights</Link>}>
+          <Section title="Scores by tool" description="Final scores that feed the composite" actions={<Link href={`/admin/engagements/${e.id}/weights`} className="-my-1 inline-block py-1 text-[13px] font-medium text-accent hover:underline">Weights</Link>}>
             <Panel>
-              <Table minWidth={820}>
+              <Table minWidth={820} matrix>
                 <thead>
                   <tr>
                     <Th>Competency</Th>

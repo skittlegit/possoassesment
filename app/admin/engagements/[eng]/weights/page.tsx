@@ -53,7 +53,7 @@ export default function Weights() {
             <tbody>
               {MATRIX_TOOLS.map((t) => (
                 <tr key={t}>
-                  <th className="whitespace-nowrap pr-3 text-left text-[13px] font-medium">{MATRIX_NAMES[t]}</th>
+                  <th className="sticky left-0 z-[1] whitespace-nowrap bg-white pr-3 text-left text-[13px] font-medium">{MATRIX_NAMES[t]}</th>
                   {COMPETENCIES.map((c) => {
                     const v = weights[t][c.id] || 0;
                     const k = v / 35;

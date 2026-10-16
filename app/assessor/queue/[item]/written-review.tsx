@@ -199,7 +199,7 @@ export function WrittenReview({ id }: { id: string }) {
             </Field>
           </div>
           <div className="flex items-center gap-2 border-t border-zinc-200 bg-white px-4 py-3">
-            <button onClick={() => setHist(true)} className="inline-flex items-center gap-1.5 text-[13px] text-zinc-500 hover:text-zinc-900">
+            <button onClick={() => setHist(true)} className="-my-1 inline-flex items-center gap-1.5 py-1 text-[13px] text-zinc-500 hover:text-zinc-900">
               <History className="size-3.5" /> History
             </button>
             <Button size="sm" className="ml-auto" onClick={() => toast("Draft saved")}>

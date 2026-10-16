@@ -62,7 +62,7 @@ export default function Login() {
       note={
         <span className="flex items-center gap-1.5">
           <ShieldCheck className="size-3.5" /> Admins and assessors use 2-step verification.{" "}
-          <Link href="/help" className="font-medium text-zinc-700 underline underline-offset-2">
+          <Link href="/help" className="-my-1 inline-block py-1 font-medium text-zinc-700 underline underline-offset-2">
             Need help?
           </Link>
         </span>

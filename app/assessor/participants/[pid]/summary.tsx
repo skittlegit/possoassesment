@@ -53,7 +53,7 @@ export function Summary({ pid }: { pid: string }) {
           {isAnanya && (
             <Section title="Scores by tool">
               <Panel>
-                <Table minWidth={820}>
+                <Table minWidth={820} matrix>
                   <thead>
                     <tr>
                       <Th>Competency</Th>

@@ -123,10 +123,10 @@ export default function Battery() {
               <p className="text-xs text-zinc-500">Vendor-scored. Informs the narrative, not the composite.</p>
             )}
             <div className="mt-3 flex gap-3 text-[13px] font-medium">
-              <Link href="weights" className="inline-flex items-center gap-1 text-accent hover:underline">
+              <Link href="weights" className="-my-1 inline-flex items-center gap-1 py-1 text-accent hover:underline">
                 Edit weights <ArrowUpRight className="size-3.5" />
               </Link>
-              <Link href={`/admin/library/tools/${t.id}`} className="inline-flex items-center gap-1 text-zinc-600 hover:underline">
+              <Link href={`/admin/library/tools/${t.id}`} className="-my-1 inline-flex items-center gap-1 py-1 text-zinc-600 hover:underline">
                 Open template <ArrowUpRight className="size-3.5" />
               </Link>
             </div>

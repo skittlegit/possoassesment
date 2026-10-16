@@ -58,7 +58,7 @@ export function PublicFooter({ compact }: { compact?: boolean }) {
       <footer className="border-t border-zinc-200">
         <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-5 gap-y-2 px-5 py-5 text-xs text-zinc-500 lg:px-8">
           <span>© 2026 PossoBuild</span>
-          <Link href="/help" className="hover:text-zinc-900">
+          <Link href="/help" className="-my-1 inline-block py-1 hover:text-zinc-900">
             Help
           </Link>
           <span>Privacy</span>
@@ -88,7 +88,7 @@ export function PublicFooter({ compact }: { compact?: boolean }) {
             <ul className="mt-3 flex flex-col gap-2 text-[13.5px]">
               {items.map(([l, h]) => (
                 <li key={l}>
-                  <Link href={h} className="text-zinc-600 hover:text-zinc-950">
+                  <Link href={h} className="-my-1 inline-block py-1 text-zinc-600 hover:text-zinc-950">
                     {l}
                   </Link>
                 </li>

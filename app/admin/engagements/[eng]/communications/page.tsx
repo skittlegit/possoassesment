@@ -87,7 +87,7 @@ The {client_name} Talent team`);
           </Field>
           <div className="flex flex-wrap gap-1.5">
             {TOKENS.map((t) => (
-              <button key={t} onClick={() => setBody((b) => b + ` {${t}}`)} className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[11.5px] text-zinc-700 hover:bg-accent-soft hover:text-accent">
+              <button key={t} onClick={() => setBody((b) => b + ` {${t}}`)} className="rounded bg-zinc-100 px-1.5 py-1 font-mono text-[11.5px] text-zinc-700 hover:bg-accent-soft hover:text-accent">
                 {`{${t}}`}
               </button>
             ))}

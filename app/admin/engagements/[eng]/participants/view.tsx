@@ -231,11 +231,18 @@ export function EngagementParticipants({ eng }: { eng: string }) {
         </div>
       </div>
       <Panel>
+        {/* The header row is hidden when the table turns into cards on phones, so select-all moves here. */}
+        <label className="flex items-center gap-2.5 border-b border-zinc-100 px-4 py-3 text-[13px] text-zinc-600 sm:hidden">
+          <input type="checkbox" className="size-4" checked={sel.size === roster.length && roster.length > 0} onChange={(e) => setSel(e.target.checked ? new Set(roster.map((p) => p.id)) : new Set())} />
+          Select all
+        </label>
         <Table minWidth={920}>
           <thead>
             <tr>
               <Th className="w-10">
-                <input type="checkbox" aria-label="Select all" checked={sel.size === roster.length && roster.length > 0} onChange={(e) => setSel(e.target.checked ? new Set(roster.map((p) => p.id)) : new Set())} />
+                <label className="-m-1.5 inline-grid p-1.5">
+                  <input type="checkbox" aria-label="Select all" className="size-4" checked={sel.size === roster.length && roster.length > 0} onChange={(e) => setSel(e.target.checked ? new Set(roster.map((p) => p.id)) : new Set())} />
+                </label>
               </Th>
               <Th>Participant</Th>
               <Th>Function</Th>
@@ -251,7 +258,9 @@ export function EngagementParticipants({ eng }: { eng: string }) {
             {rows.map((p) => (
               <Tr key={p.id} href={p.id.startsWith("NEW-") ? undefined : `/admin/participants/${p.id}`}>
                 <Td>
-                  <input type="checkbox" aria-label={`Select ${p.name}`} checked={sel.has(p.id)} onChange={() => toggle(p.id)} />
+                  <label className="-m-1.5 inline-grid p-1.5">
+                    <input type="checkbox" aria-label={`Select ${p.name}`} className="size-4" checked={sel.has(p.id)} onChange={() => toggle(p.id)} />
+                  </label>
                 </Td>
                 <Td>
                   <div className="flex items-center gap-2.5">
