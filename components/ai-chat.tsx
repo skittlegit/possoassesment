@@ -72,7 +72,7 @@ export function AiChat({ kind }: { kind: "aibei" | "airp" }) {
         }
       />
       <div className="mx-auto grid w-full max-w-6xl flex-1 gap-8 px-4 py-6 sm:px-6 lg:grid-cols-[1fr_280px]">
-        <div className="flex min-h-[520px] flex-col lg:h-[calc(100vh-140px)]">
+        <div className="flex min-h-[520px] min-w-0 flex-col lg:h-[calc(100vh-140px)]">
           <div className="mb-4 flex items-center gap-3">
             <span className="grid size-10 place-items-center rounded-full bg-accent text-white">{rp ? <UserRound className="size-[18px]" /> : <Sparkles className="size-[18px]" />}</span>
             <div>
@@ -85,7 +85,7 @@ export function AiChat({ kind }: { kind: "aibei" | "airp" }) {
           </div>
 
           {mode === "voice" ? (
-            <div className="flex flex-1 flex-col items-center justify-center gap-7 rounded-2xl border border-zinc-200 bg-gradient-to-b from-white to-zinc-50 p-8 text-center">
+            <div className="flex flex-1 flex-col items-center justify-center gap-7 rounded-2xl border border-zinc-200 bg-gradient-to-b from-white to-zinc-50 p-5 text-center sm:p-8">
               <div className="relative grid size-40 place-items-center">
                 <span className="absolute inset-0 rounded-full bg-accent-soft" style={{ animation: "pulse-dot 2.4s infinite" }} />
                 <span className="absolute inset-5 rounded-full bg-accent/20" />
@@ -98,7 +98,7 @@ export function AiChat({ kind }: { kind: "aibei" | "airp" }) {
               </div>
               <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-500">{typing ? `${agent} is speaking` : muted ? "Microphone off" : "Listening"}</div>
               {lastAi && <p className="max-w-lg text-[17px] leading-relaxed text-zinc-800">&ldquo;{lastAi.t}&rdquo;</p>}
-              <div className="flex gap-2">
+              <div className="flex flex-wrap justify-center gap-2">
                 <Button size="lg" variant={muted ? "danger" : "secondary"} icon={muted ? Mic : MicOff} onClick={() => setMuted(!muted)}>
                   {muted ? "Unmute" : "Mute"}
                 </Button>

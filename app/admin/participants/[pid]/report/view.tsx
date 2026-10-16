@@ -69,7 +69,7 @@ export function ParticipantReport({ pid }: { pid: string }) {
       </div>
 
       <article data-print className="mx-auto max-w-3xl overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[0_24px_60px_-24px_rgba(0,0,0,0.18)]">
-        <header className="px-10 pb-8 pt-10" style={{ background: `linear-gradient(180deg, ${c.color}14, transparent)` }}>
+        <header className="px-5 sm:px-10 pb-8 pt-10" style={{ background: `linear-gradient(180deg, ${c.color}14, transparent)` }}>
           <div className="flex items-center">
             <span className="flex items-center gap-2 text-[13px] font-semibold" style={{ color: c.color }}>
               <ClientMark id={c.id} size="sm" />
@@ -96,7 +96,7 @@ export function ParticipantReport({ pid }: { pid: string }) {
           </dl>
         </header>
 
-        <section className="border-t border-zinc-100 px-10 py-8">
+        <section className="border-t border-zinc-100 px-5 py-8 sm:px-10">
           <h2 className="mb-3 font-semibold tracking-tight">Summary</h2>
           <p className="leading-[1.75] text-zinc-700">
             {m.name.split(" ")[0]} is a results-oriented leader who combines sharp analysis with a practical, hands-on style. Across the case study, simulation and 360 the evidence shows decisions linked to the bigger picture and outcomes driven under pressure. The main development area is{" "}
@@ -104,12 +104,12 @@ export function ParticipantReport({ pid }: { pid: string }) {
           </p>
         </section>
 
-        <section className="border-t border-zinc-100 px-10 py-8">
+        <section className="border-t border-zinc-100 px-5 py-8 sm:px-10">
           <h2 className="mb-5 font-semibold tracking-tight">Competency profile</h2>
           <HBars labelWidth={170} rows={COMPETENCIES.map((x) => ({ label: x.name, value: cmp[x.id] ?? null, bench: ver === "participant" ? undefined : cohortAvg(x.id) }))} />
         </section>
 
-        <section className="grid gap-8 border-t border-zinc-100 px-10 py-8 md:grid-cols-2">
+        <section className="grid gap-8 border-t border-zinc-100 px-5 py-8 sm:px-10 md:grid-cols-2">
           <div>
             <h2 className="mb-4 font-semibold tracking-tight">Strengths</h2>
             {sorted.slice(0, 2).map((x) => (
@@ -136,11 +136,11 @@ export function ParticipantReport({ pid }: { pid: string }) {
         </section>
 
         {ver === "full" && (
-          <section className="border-t border-zinc-100 px-10 py-8">
+          <section className="border-t border-zinc-100 px-5 py-8 sm:px-10">
             <h2 className="mb-3 font-semibold tracking-tight">Evidence by tool</h2>
             <div className="divide-y divide-zinc-100">
               {EVIDENCE.map(([t, x]) => (
-                <div key={t} className="grid grid-cols-[180px_1fr] gap-4 py-3 text-[13px]">
+                <div key={t} className="grid gap-1.5 py-3 sm:grid-cols-[180px_1fr] sm:gap-4 text-[13px]">
                   <div>
                     <div className="font-medium">{tool(t)!.name}</div>
                     <div className="mt-1">
@@ -153,7 +153,7 @@ export function ParticipantReport({ pid }: { pid: string }) {
             </div>
           </section>
         )}
-        <footer className="border-t border-zinc-100 px-10 py-5 font-mono text-[10.5px] uppercase tracking-wider text-zinc-400">Prepared by {e.lead} · calibrated 12 Oct 2026 · Powered by PossoBuild</footer>
+        <footer className="border-t border-zinc-100 px-5 py-5 sm:px-10 font-mono text-[10.5px] uppercase tracking-wider text-zinc-400">Prepared by {e.lead} · calibrated 12 Oct 2026 · Powered by PossoBuild</footer>
       </article>
     </>
   );

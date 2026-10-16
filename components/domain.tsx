@@ -44,7 +44,7 @@ export function StageTrack({ stage }: { stage: Stage }) {
       {STAGES.map((s, i) => (
         <li key={s.id}>
           <div className={cn("h-1 rounded-full", i < idx ? "bg-zinc-900" : i === idx ? "bg-accent" : "bg-zinc-200")} />
-          <div className={cn("mt-2 text-[12px]", i === idx ? "font-medium text-zinc-950" : i < idx ? "text-zinc-600" : "text-zinc-400")}>{s.label}</div>
+          <div className={cn("mt-2 text-[11px] leading-tight sm:text-[12px]", i === idx ? "font-medium text-zinc-950" : i < idx ? "text-zinc-600" : "text-zinc-400")}>{s.label}</div>
         </li>
       ))}
     </ol>

@@ -48,7 +48,7 @@ export function HBars({ rows, max = 5, labelWidth = 170, valueFmt = (v: number) 
   return (
     <div className="flex flex-col gap-2.5">
       {rows.map((r) => (
-        <div key={r.label} className="grid items-center gap-3 text-[13px]" style={{ gridTemplateColumns: `${labelWidth}px 1fr 44px` }}>
+        <div key={r.label} className="grid items-center gap-3 text-[13px]" style={{ gridTemplateColumns: `minmax(0, ${labelWidth}px) minmax(72px, 1fr) 44px` }}>
           <span className="truncate text-slate-700">{r.label}</span>
           <span className="relative h-2.5 rounded-full bg-slate-100" title={`${r.label}: ${r.value == null ? "—" : valueFmt(r.value)}${r.bench != null ? ` · benchmark ${valueFmt(r.bench)}` : ""}`}>
             {r.value != null && <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${(r.value / max) * 100}%`, background: S1 }} />}
@@ -151,7 +151,7 @@ export function Sparkline({ values, w = 160, h = 32, good = true }: { values: nu
   const last = pts[pts.length - 1];
   const color = good ? "#059669" : "#e11d48";
   return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="block">
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="block h-auto max-w-full">
       <polyline points={pts.map((p) => p.join(",")).join(" ")} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
       <circle cx={last[0]} cy={last[1]} r={3} fill={color} />
     </svg>

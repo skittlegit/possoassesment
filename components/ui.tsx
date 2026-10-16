@@ -213,7 +213,8 @@ export function PageHeader({ crumbs, title, description, actions, meta, leading,
       )}
       <div className="flex flex-wrap items-start gap-4">
         {leading}
-        <div className="min-w-0 flex-1">
+        {/* The 16rem basis pushes actions onto their own row on phones instead of squeezing the title. */}
+        <div className="min-w-0 flex-1 basis-64">
           <h1 className="text-balance text-[26px] font-semibold leading-tight tracking-[-0.02em]">{title}</h1>
           {description && <p className="mt-1.5 max-w-3xl text-pretty text-[14px] leading-relaxed text-zinc-500">{description}</p>}
           {meta && <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-zinc-500">{meta}</div>}

@@ -100,11 +100,11 @@ export function StaffShell({ role, children }: { role: Role; children: ReactNode
             {isP ? (
               <>
                 <ClientLogo className="text-[16px]" />
-                <span className="text-zinc-300">/</span>
+                <span className="text-zinc-300 max-sm:hidden">/</span>
               </>
             ) : null}
-            <span className="truncate">{me.workspace}</span>
-            <span className="rounded border border-zinc-200 px-1 font-mono text-[10px] uppercase tracking-wide text-zinc-500">{role}</span>
+            <span className={cn("truncate", isP && "max-sm:hidden")}>{me.workspace}</span>
+            <span className="rounded border border-zinc-200 px-1 font-mono text-[10px] uppercase tracking-wide text-zinc-500 max-sm:hidden">{role}</span>
           </span>
 
           <div className="ml-auto flex items-center gap-1">
