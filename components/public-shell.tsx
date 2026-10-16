@@ -79,7 +79,7 @@ export function PublicFooter({ compact }: { compact?: boolean }) {
         {(
           [
             ["Product", [["Admin console", "/admin"], ["Assessor workspace", "/assessor"], ["Participant portal", "/portal/sign-in"]]],
-            ["Platform", [["Tools", "/#tools"], ["Scoring", "/#scoring"], ["Trust & compliance", "/#trust"]]],
+            ["Platform", [["Tools", "/#tools"], ["Scoring", "/#scoring"], ["Trust & compliance", "/#trust"], ["Beyond the brief", "/extras"]]],
             ["Support", [["Help centre", "/help"], ["Sign in", "/login"], ["System status", "/help#status"]]],
           ] as [string, string[][]][]
         ).map(([t, items]) => (
