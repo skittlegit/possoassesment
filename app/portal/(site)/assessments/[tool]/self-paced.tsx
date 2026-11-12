@@ -58,7 +58,7 @@ export function SelfPacedDetail({ id }: { id: ToolId }) {
             <Panel className="divide-y divide-zinc-100">
               {I.rules.map((r, i) => (
                 <div key={i} className="grid grid-cols-[32px_1fr] px-4 py-3 text-[13.5px] leading-relaxed text-zinc-700">
-                  <span className="font-mono text-xs text-zinc-400">0{i + 1}</span>
+                  <span className="font-mono text-xs text-zinc-500">0{i + 1}</span>
                   {r}
                 </div>
               ))}

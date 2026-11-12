@@ -354,7 +354,7 @@ export const INBASKET = {
   scenario: [
     "On Tuesday 16 September, Mr. Sanjit Kumar, President of the IRIS city development project in Krakozhia, was suddenly taken ill and rushed to hospital.",
     "On the night of 17 September, the MD called to say Sanjit will be unable to return for some time. You will lead the project from Saturday 20 September and handle the critical items in Sanjit's inbox.",
-    "You have 120 minutes before you leave for the airport for a week-long conference in Barcelona, where you cannot be contacted.",
+    "You have 60 minutes before you leave for the airport for a week-long conference in Barcelona, where you cannot be contacted.",
     "You will be back in the office on Monday 29 September.",
   ],
   actions: ["Handle personally now", "Delegate with instructions", "Schedule a meeting after 29 Sep", "Request more information", "Forward for information only", "No action needed"],

@@ -82,7 +82,7 @@ export function CompetencyDetail({ id }: { id: CompetencyId }) {
               <Panel className="divide-y divide-zinc-100">
                 {draft.indicators.map((i, n) => (
                   <div key={n} className="flex items-center gap-3 px-4 py-2">
-                    <span className="font-mono text-xs text-zinc-400">{String(n + 1).padStart(2, "0")}</span>
+                    <span className="font-mono text-xs text-zinc-500">{String(n + 1).padStart(2, "0")}</span>
                     <Input value={i} onChange={(e) => setDraft((d) => ({ ...d, indicators: d.indicators.map((x, k) => (k === n ? e.target.value : x)) }))} />
                     <IconButton icon={X} label="Remove indicator" onClick={() => setDraft((d) => ({ ...d, indicators: d.indicators.filter((_, k) => k !== n) }))} />
                   </div>
@@ -97,7 +97,7 @@ export function CompetencyDetail({ id }: { id: CompetencyId }) {
               <Panel className="divide-y divide-zinc-100">
                 {indicators.map((i, n) => (
                   <div key={i} className="flex gap-3 px-4 py-3 text-[13.5px]">
-                    <span className="font-mono text-xs text-zinc-400">{String(n + 1).padStart(2, "0")}</span>
+                    <span className="font-mono text-xs text-zinc-500">{String(n + 1).padStart(2, "0")}</span>
                     {i}
                   </div>
                 ))}

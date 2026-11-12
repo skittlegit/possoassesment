@@ -28,7 +28,7 @@ function Overview() {
         {([1, 2, 3] as const).map((ph) => (
           <div key={ph} className="border-t border-zinc-100">
             <div className="flex items-baseline gap-3 bg-zinc-50/60 px-4 py-2">
-              <span className="font-mono text-[11px] text-zinc-400">0{ph}</span>
+              <span className="font-mono text-[11px] text-zinc-500">0{ph}</span>
               <span className="text-[13px] font-medium">{PHASES[ph].name}</span>
               <span className="ml-auto hidden text-xs text-zinc-500 sm:block">{PHASES[ph].note}</span>
             </div>
@@ -40,7 +40,7 @@ function Overview() {
                     <div className="truncate text-[13px] font-medium">{t.name}</div>
                     <div className="truncate text-xs text-zinc-500">{t.mode}</div>
                   </div>
-                  <span className="font-mono text-xs text-zinc-400">{t.dur}m</span>
+                  <span className="font-mono text-xs text-zinc-500">{t.dur}m</span>
                 </div>
               ))}
             </div>
@@ -83,7 +83,7 @@ export default function PortalSignIn() {
         brand={<PortalBrand />}
         nav={false}
         right={
-          <span className="flex items-center gap-1.5 text-xs text-zinc-400">
+          <span className="flex items-center gap-1.5 text-xs text-zinc-500">
             Powered by <Logo className="origin-left scale-75 text-zinc-500" />
           </span>
         }

@@ -111,7 +111,7 @@ export default function Settings() {
                 <span className="grid size-9 shrink-0 place-items-center rounded-md border border-zinc-200 font-mono text-xs font-semibold text-zinc-600">{i.name.slice(0, 2).toUpperCase()}</span>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[13.5px] font-medium">{i.name}</div>
-                  <div className="font-mono text-[10.5px] uppercase tracking-wide text-zinc-400">{i.cat}</div>
+                  <div className="font-mono text-[11px] uppercase tracking-wide text-zinc-500">{i.cat}</div>
                 </div>
                 <Badge tone={INT_TONE[i.status]} dot>
                   {i.status}

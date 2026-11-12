@@ -73,7 +73,7 @@ export function RolePlayDetail() {
             <Panel className="divide-y divide-zinc-100">
               {["Understand what is behind the change", "Be clear about the standard expected", "Agree specific next steps and a follow-up"].map((x, i) => (
                 <div key={x} className="grid grid-cols-[32px_1fr] px-4 py-3 text-[13.5px]">
-                  <span className="font-mono text-xs text-zinc-400">0{i + 1}</span>
+                  <span className="font-mono text-xs text-zinc-500">0{i + 1}</span>
                   {x}
                 </div>
               ))}

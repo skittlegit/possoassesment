@@ -123,7 +123,7 @@ export function ToolTemplate({ id }: { id: ToolId }) {
                 <Panel className="divide-y divide-zinc-100">
                   {draft.map((r, i) => (
                     <div key={i} className="flex items-center gap-3 px-4 py-2">
-                      <span className="font-mono text-xs text-zinc-400">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="font-mono text-xs text-zinc-500">{String(i + 1).padStart(2, "0")}</span>
                       <Input value={r} onChange={(e) => setDraft((d) => d!.map((x, k) => (k === i ? e.target.value : x)))} />
                       <IconButton icon={X} label="Remove line" onClick={() => setDraft((d) => d!.filter((_, k) => k !== i))} />
                     </div>
@@ -139,7 +139,7 @@ export function ToolTemplate({ id }: { id: ToolId }) {
                   <ol className="flex flex-col gap-2.5 text-[13.5px] text-zinc-700">
                     {rules.map((r, i) => (
                       <li key={i} className="flex gap-3">
-                        <span className="font-mono text-xs text-zinc-400">{String(i + 1).padStart(2, "0")}</span>
+                        <span className="font-mono text-xs text-zinc-500">{String(i + 1).padStart(2, "0")}</span>
                         {r}
                       </li>
                     ))}

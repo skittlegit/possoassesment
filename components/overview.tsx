@@ -40,7 +40,7 @@ function ListCard({ count, empty = "Nothing here right now", more, children }: {
     <Panel className="flex flex-col">
       {count > 0 && <div className="flex flex-col divide-y divide-zinc-100">{children}</div>}
       <div className={cn("fill-note flex-1", count === 0 && "min-h-36")}>
-        <div className={cn("flex-col items-center justify-center gap-2 text-center text-[13px] text-zinc-400", count > 0 && "border-t border-zinc-100")}>
+        <div className={cn("flex-col items-center justify-center gap-2 text-center text-[13px] text-zinc-500", count > 0 && "border-t border-zinc-100")}>
           <CircleCheck className="size-5 text-zinc-300" />
           {count === 0 ? empty : "That's everything"}
         </div>
@@ -100,7 +100,7 @@ export function Agenda({ items, max = OVERVIEW_MAX, empty, ...more }: { items: A
           <>
             <div className="w-19 shrink-0">
               <div className="tabular text-[13px] font-medium">{a.when}</div>
-              {a.sub && <div className="font-mono text-[11px] text-zinc-400">{a.sub}</div>}
+              {a.sub && <div className="font-mono text-[11px] text-zinc-500">{a.sub}</div>}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 text-[13.5px] font-medium">

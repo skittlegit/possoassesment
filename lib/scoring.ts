@@ -109,7 +109,7 @@ const PEOPLE_RAW: [string, string, string, number, "complete" | "progress" | "ov
   ["Rahul Bhat", "Enabling Areas", "Chennai", 34, "overdue", 45],
 ];
 
-function seeded(i: number) {
+export function seeded(i: number) {
   const x = Math.sin(i * 9301 + 49297) * 233280;
   return x - Math.floor(x);
 }
@@ -167,7 +167,8 @@ export const PEOPLE: Person[] = PEOPLE_RAW.map(([name, fn, loc, age, status, pro
 
 export const COMPLETED = PEOPLE.filter((p) => p.status === "complete");
 
-export function cohortAvg(cid: CompetencyId) {
-  const v = COMPLETED.map((p) => p.comps[cid]).filter((x): x is number => x != null);
-  return v.reduce((a, b) => a + b, 0) / v.length;
+/* Average for one competency across a cohort. Defaults to the demo cohort; pass another roster to benchmark against it. */
+export function cohortAvg(cid: CompetencyId, people: Pick<Person, "comps">[] = COMPLETED) {
+  const v = people.map((p) => p.comps[cid]).filter((x): x is number => x != null);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
 }

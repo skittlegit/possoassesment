@@ -22,7 +22,7 @@ export default function Queue() {
             { value: "ai", label: "AI reviews" },
           ]}
         />
-        <span className="ml-auto font-mono text-xs text-zinc-400">Sorted by due date</span>
+        <span className="ml-auto font-mono text-xs text-zinc-500">Sorted by due date</span>
       </div>
       <Panel>
         <Table minWidth={820}>
@@ -46,7 +46,7 @@ export default function Queue() {
                       <ToolIcon name={t.icon} size="sm" />
                       <div>
                         <RowLink href={`/assessor/queue/${q.id}`}>{q.what}</RowLink>
-                        <div className="font-mono text-[11px] text-zinc-400">{q.id}</div>
+                        <div className="font-mono text-[11px] text-zinc-500">{q.id}</div>
                       </div>
                     </div>
                   </Td>

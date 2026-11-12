@@ -6,7 +6,7 @@ import { HBars } from "@/components/charts";
 import { ClientMark } from "@/components/domain";
 import { useApp } from "@/components/providers";
 import { Button, EmptyState, Panel, ScorePill, Segmented, Select, SourceBadge } from "@/components/ui";
-import { COMPETENCIES, tool, type ToolId } from "@/lib/data";
+import { COMPETENCIES, type CompetencyId, tool, type ToolId } from "@/lib/data";
 import { client, engagement, member, ROSTERS } from "@/lib/org";
 import { ANANYA_SCORES, band, cohortAvg, composite, f2 } from "@/lib/scoring";
 
@@ -18,6 +18,16 @@ const EVIDENCE: [ToolId, string][] = [
   ["f360", "Raters rate delivery highly; want more coaching and recognition."],
   ["sosie", "Driven by achievement and independence (vendor report appended)."],
 ];
+
+/* What developing each competency looks like, used for whichever one scores lowest. */
+const DEVELOP: Record<CompetencyId, [string, string]> = {
+  ST: ["Step back from delivery to the wider picture: link each decision to where the business is heading and name the trade-offs.", "Suggested: a cross-functional project with exposure to business planning, and a mentor outside the function."],
+  DM: ["Structure the problem before acting: set out the options, the risks and the data behind the choice.", "Suggested: lead two decision reviews a quarter with a senior sponsor, and practise with case-based workshops."],
+  DR: ["Set measurable milestones, track them visibly and course-correct earlier when plans slip.", "Suggested: own a quarterly target end to end, with monthly reviews against agreed measures."],
+  LP: ["Shift from directing to coaching: ask before telling, and agree follow-ups that build ownership.", "Suggested: a 6-month coaching programme and a stretch assignment leading a larger team."],
+  SM: ["Surface bad news earlier and with options, and tailor the message to what each audience needs.", "Suggested: shadow a client lead on two escalations, and take a negotiation skills programme."],
+  AC: ["Treat setbacks as information: try a different approach sooner and bring the team along with the change.", "Suggested: a rotation into a team going through change, with a change-leadership workshop."],
+};
 
 export function ParticipantReport({ pid }: { pid: string }) {
   const m = member(pid)!;
@@ -39,6 +49,10 @@ export function ParticipantReport({ pid }: { pid: string }) {
   const sorted = [...COMPETENCIES].sort((a, b) => (cmp[b.id] ?? 0) - (cmp[a.id] ?? 0));
   const peers = ROSTERS[m.eng].filter((p) => p.overall != null).sort((x, y) => (y.overall ?? 0) - (x.overall ?? 0));
   const rank = peers.findIndex((p) => p.id === pid) + 1;
+  const isDemo = pid === "P-1241";
+  const first = m.name.split(" ")[0];
+  const [top1, top2] = sorted;
+  const low = sorted[sorted.length - 1];
 
   return (
     <>
@@ -52,7 +66,7 @@ export function ParticipantReport({ pid }: { pid: string }) {
             { value: "manager", label: "Manager" },
           ]}
         />
-        <Select className="h-8 w-56">
+        <Select className="h-8 w-56" aria-label="Report template">
           <option>Template · {c.short} leadership report</option>
         </Select>
         <div className="ml-auto flex gap-2">
@@ -75,12 +89,12 @@ export function ParticipantReport({ pid }: { pid: string }) {
               <ClientMark id={c.id} size="sm" />
               {c.name}
             </span>
-            <span className="ml-auto font-mono text-[10.5px] uppercase tracking-[0.1em] text-zinc-400">Confidential</span>
+            <span className="ml-auto font-mono text-[11px] uppercase tracking-[0.1em] text-zinc-500">Confidential</span>
           </div>
           <div className="mt-10 font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-500">Assessment report</div>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">{m.name}</h1>
           <p className="mt-1 text-[13.5px] text-zinc-500">
-            {e.name} · {e.cohort} · October 2026
+            {e.name} · {e.cohort} · {e.closes.split(" ").slice(1).join(" ")}
           </p>
           <dl className="mt-8 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-zinc-200 bg-zinc-200">
             {[
@@ -89,7 +103,7 @@ export function ParticipantReport({ pid }: { pid: string }) {
               ...(ver === "participant" ? [["Competencies", "6"]] : [["Cohort rank", `${rank} of ${peers.length}`]]),
             ].map(([k, v]) => (
               <div key={k} className="bg-white px-4 py-3">
-                <dt className="font-mono text-[10.5px] uppercase tracking-wider text-zinc-400">{k}</dt>
+                <dt className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">{k}</dt>
                 <dd className="tabular mt-1 text-lg font-semibold">{v}</dd>
               </div>
             ))}
@@ -99,14 +113,15 @@ export function ParticipantReport({ pid }: { pid: string }) {
         <section className="border-t border-zinc-100 px-5 py-8 sm:px-10">
           <h2 className="mb-3 font-semibold tracking-tight">Summary</h2>
           <p className="leading-[1.75] text-zinc-700">
-            {m.name.split(" ")[0]} is a results-oriented leader who combines sharp analysis with a practical, hands-on style. Across the case study, simulation and 360 the evidence shows decisions linked to the bigger picture and outcomes driven under pressure. The main development area is{" "}
-            {sorted[sorted.length - 1].name}.
+            {isDemo
+              ? `${first} is a results-oriented leader who combines sharp analysis with a practical, hands-on style. Across the case study, simulation and 360 the evidence shows decisions linked to the bigger picture and outcomes driven under pressure. The main development area is ${low.name}.`
+              : `${first}'s overall score of ${f2(cmp.overall)} is in the ${band(cmp.overall).label} band${ver === "participant" ? "" : `, ranked ${rank} of ${peers.length} in the cohort`}. The strongest areas are ${top1.name} and ${top2.name}. The main development area is ${low.name}.`}
           </p>
         </section>
 
         <section className="border-t border-zinc-100 px-5 py-8 sm:px-10">
           <h2 className="mb-5 font-semibold tracking-tight">Competency profile</h2>
-          <HBars labelWidth={170} rows={COMPETENCIES.map((x) => ({ label: x.name, value: cmp[x.id] ?? null, bench: ver === "participant" ? undefined : cohortAvg(x.id) }))} />
+          <HBars labelWidth={170} rows={COMPETENCIES.map((x) => ({ label: x.name, value: cmp[x.id] ?? null, bench: ver === "participant" ? undefined : cohortAvg(x.id, peers) }))} />
         </section>
 
         <section className="grid gap-8 border-t border-zinc-100 px-5 py-8 sm:px-10 md:grid-cols-2">
@@ -128,14 +143,14 @@ export function ParticipantReport({ pid }: { pid: string }) {
                 <div className="flex items-center gap-2 text-[14px] font-medium">
                   {x.name} <ScorePill v={cmp[x.id]} digits={2} />
                 </div>
-                <p className="mt-1 text-[13px] leading-relaxed text-zinc-500">Shift from directing to coaching: ask before telling, and agree follow-ups that build ownership.</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-zinc-500">{DEVELOP[x.id][0]}</p>
               </div>
             ))}
-            <p className="rounded-md bg-zinc-50 px-3 py-2 text-[13px] text-zinc-600">Suggested: 6-month coaching programme and a stretch assignment leading a larger team.</p>
+            <p className="rounded-md bg-zinc-50 px-3 py-2 text-[13px] text-zinc-600">{DEVELOP[low.id][1]}</p>
           </div>
         </section>
 
-        {ver === "full" && (
+        {ver === "full" && isDemo && (
           <section className="border-t border-zinc-100 px-5 py-8 sm:px-10">
             <h2 className="mb-3 font-semibold tracking-tight">Evidence by tool</h2>
             <div className="divide-y divide-zinc-100">
@@ -153,7 +168,7 @@ export function ParticipantReport({ pid }: { pid: string }) {
             </div>
           </section>
         )}
-        <footer className="border-t border-zinc-100 px-5 py-5 sm:px-10 font-mono text-[10.5px] uppercase tracking-wider text-zinc-400">Prepared by {e.lead} · calibrated 12 Oct 2026 · Powered by PossoBuild</footer>
+        <footer className="border-t border-zinc-100 px-5 py-5 sm:px-10 font-mono text-[11px] uppercase tracking-wider text-zinc-500">Prepared by {e.lead} · assessment window {e.opens} – {e.closes} · Powered by PossoBuild</footer>
       </article>
     </>
   );

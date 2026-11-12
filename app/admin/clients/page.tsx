@@ -29,7 +29,7 @@ export default function Clients() {
           <Search className="absolute left-2.5 top-2.5 size-4 text-zinc-400" />
           <Input className="pl-8" placeholder="Filter clients" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
-        <span className="ml-auto font-mono text-xs text-zinc-400">{rows.length} clients</span>
+        <span className="ml-auto font-mono text-xs text-zinc-500">{rows.length} clients</span>
       </div>
       <Panel>
         <Table minWidth={820}>
@@ -66,7 +66,7 @@ export default function Clients() {
                     </Badge>
                   </Td>
                   <Td className="tabular">
-                    {engs.length} <span className="text-zinc-400">· {live} active</span>
+                    {engs.length} <span className="text-zinc-500">· {live} active</span>
                   </Td>
                   <Td className="tabular">{people || ROSTERS[engs[0]?.id]?.length || 0}</Td>
                   <Td className="text-zinc-600">{c.framework}</Td>

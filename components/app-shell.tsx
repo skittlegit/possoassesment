@@ -8,7 +8,7 @@ import { TOOL_ROUTE, TOOLS } from "@/lib/data";
 import { ALL_MEMBERS, CLIENTS, ENGAGEMENTS, client } from "@/lib/org";
 import { ClientLogo, LogoMark } from "./logo";
 import { useApp } from "./providers";
-import { Avatar, cn, Kbd, Menu, MenuDivider, MenuItem, MenuLabel } from "./ui";
+import { Avatar, cn, Kbd, Menu, MenuDivider, MenuItem, MenuLabel, useReturnFocus } from "./ui";
 
 export type Role = "admin" | "assessor" | "participant";
 
@@ -104,7 +104,7 @@ export function StaffShell({ role, children }: { role: Role; children: ReactNode
               </>
             ) : null}
             <span className={cn("truncate", isP && "max-sm:hidden")}>{me.workspace}</span>
-            <span className="rounded border border-zinc-200 px-1 font-mono text-[10px] uppercase tracking-wide text-zinc-500 max-sm:hidden">{role}</span>
+            <span className="rounded border border-zinc-200 px-1 font-mono text-[11px] uppercase tracking-wide text-zinc-500 max-sm:hidden">{role}</span>
           </span>
 
           <div className="ml-auto flex items-center gap-1">
@@ -144,7 +144,7 @@ export function StaffShell({ role, children }: { role: Role; children: ReactNode
                 )}
               </Menu>
             )}
-            <button onClick={() => setPalette(true)} className="mr-1 hidden h-8 w-56 items-center gap-2 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 text-[13px] text-zinc-400 transition hover:border-zinc-300 md:flex">
+            <button onClick={() => setPalette(true)} className="mr-1 hidden h-8 w-56 items-center gap-2 rounded-md border border-zinc-200 bg-zinc-50 px-2.5 text-[13px] text-zinc-500 transition hover:border-zinc-300 md:flex">
               <Search className="size-3.5" />
               <span className="flex-1 text-left">Search…</span>
               <Kbd>Ctrl K</Kbd>
@@ -177,6 +177,7 @@ export function StaffShell({ role, children }: { role: Role; children: ReactNode
                       <Link
                         key={t}
                         href={href}
+                        role="menuitem"
                         onClick={() => {
                           setRead((r) => (r.includes(t) ? r : [...r, t]));
                           close();
@@ -185,7 +186,7 @@ export function StaffShell({ role, children }: { role: Role; children: ReactNode
                       >
                         <span className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", isRead ? "bg-transparent" : "bg-accent")} />
                         <span className={cn("flex-1", isRead ? "text-zinc-500" : "text-zinc-800")}>{t}</span>
-                        <span className="font-mono text-[11px] text-zinc-400">{w}</span>
+                        <span className="font-mono text-[11px] text-zinc-500">{w}</span>
                       </Link>
                     );
                   })}
@@ -214,13 +215,14 @@ export function StaffShell({ role, children }: { role: Role; children: ReactNode
             />
           </div>
         </div>
-        <nav className="mx-auto flex max-w-[1320px] gap-1 overflow-x-auto px-3 lg:px-6">
+        <nav aria-label="Main" className="mx-auto flex max-w-[1320px] gap-1 overflow-x-auto px-3 lg:px-6">
           {NAV[role].map((n) => {
             const on = n.exact ? path === n.href : path.startsWith(n.href);
             return (
               <Link
                 key={n.href}
                 href={n.href}
+                aria-current={on ? "page" : undefined}
                 className={cn(
                   "relative shrink-0 rounded-md px-2.5 py-1.5 text-[13.5px] transition-colors",
                   "mb-1.5 hover:bg-zinc-100",
@@ -291,6 +293,7 @@ function CommandPalette({ onClose, role }: { onClose: () => void; role: Role }) 
   const [q, setQ] = useState("");
   const [idx, setIdx] = useState(0);
   const input = useRef<HTMLInputElement>(null);
+  useReturnFocus(true);
 
   const all = useMemo<Cmd[]>(() => {
     const pages: Cmd[] = NAV[role].map((n) => ({ label: n.label, href: n.href, icon: ArrowRight, group: "Pages" }));
@@ -332,12 +335,17 @@ function CommandPalette({ onClose, role }: { onClose: () => void; role: Role }) 
 
   return (
     <div className="fixed inset-0 z-[95] bg-zinc-950/30 px-4 pt-[12vh] backdrop-blur-[2px]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="mx-auto w-full max-w-xl overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[0_24px_64px_rgba(0,0,0,0.2)]" style={{ animation: "rise .14s ease-out" }}>
+      <div role="dialog" aria-modal="true" aria-label="Search" className="mx-auto w-full max-w-xl overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[0_24px_64px_rgba(0,0,0,0.2)]" style={{ animation: "rise .14s ease-out" }}>
         <div className="flex items-center gap-2.5 border-b border-zinc-100 px-4">
           <Search className="size-4 text-zinc-400" />
           <input
             ref={input}
             autoFocus
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="cmd-results"
+            aria-activedescendant={results.length ? `cmd-${idx}` : undefined}
+            aria-label="Search"
             value={q}
             onChange={(e) => {
               setQ(e.target.value);
@@ -350,6 +358,9 @@ function CommandPalette({ onClose, role }: { onClose: () => void; role: Role }) 
               } else if (e.key === "ArrowUp") {
                 e.preventDefault();
                 setIdx((i) => Math.max(0, i - 1));
+              } else if (e.key === "Tab") {
+                // Everything in the palette is reached with the arrow keys, so Tab stays on the field.
+                e.preventDefault();
               } else if (e.key === "Enter") go(results[idx]);
               else if (e.key === "Escape") onClose();
             }}
@@ -358,22 +369,26 @@ function CommandPalette({ onClose, role }: { onClose: () => void; role: Role }) 
           />
           <Kbd>Esc</Kbd>
         </div>
-        <div className="max-h-[50vh] overflow-auto p-1.5">
+        <div id="cmd-results" role="listbox" aria-label="Results" className="max-h-[50vh] overflow-auto p-1.5">
           {results.length === 0 && <div className="px-3 py-8 text-center text-[13px] text-zinc-500">No results for “{q}”</div>}
           {results.map((c, i) => {
             const header = c.group !== lastGroup ? c.group : null;
             lastGroup = c.group;
             return (
               <div key={c.group + c.href + i}>
-                {header && <div className="px-2.5 pb-1 pt-2.5 font-mono text-[10.5px] uppercase tracking-wider text-zinc-400">{header}</div>}
+                {header && <div className="px-2.5 pb-1 pt-2.5 font-mono text-[11px] uppercase tracking-wider text-zinc-500">{header}</div>}
                 <button
+                  id={`cmd-${i}`}
+                  role="option"
+                  aria-selected={i === idx}
+                  tabIndex={-1}
                   onMouseEnter={() => setIdx(i)}
                   onClick={() => go(c)}
                   className={cn("flex h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-[13.5px]", i === idx ? "bg-zinc-100" : "")}
                 >
                   <c.icon className="size-4 text-zinc-400" />
                   <span className="truncate">{c.label}</span>
-                  {c.sub && <span className="truncate text-xs text-zinc-400">{c.sub}</span>}
+                  {c.sub && <span className="truncate text-xs text-zinc-500">{c.sub}</span>}
                   {i === idx && <CornerDownLeft className="ml-auto size-3.5 text-zinc-400" />}
                 </button>
               </div>

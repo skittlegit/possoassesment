@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Fragment, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { SOURCE_LABEL, type ScoringSource, type ToolIconName } from "@/lib/data";
 
@@ -120,7 +120,7 @@ export function StatusDot({ tone = "neutral", pulse }: { tone?: Tone; pulse?: bo
 }
 
 export function SourceBadge({ src }: { src: ScoringSource }) {
-  return <span className="inline-flex h-5 items-center whitespace-nowrap rounded-[5px] bg-zinc-50 px-1.5 font-mono text-[10.5px] uppercase tracking-wide text-zinc-500 ring-1 ring-inset ring-zinc-200">{SOURCE_LABEL[src]}</span>;
+  return <span className="inline-flex h-5 items-center whitespace-nowrap rounded-[5px] bg-zinc-50 px-1.5 font-mono text-[11px] uppercase tracking-wide text-zinc-500 ring-1 ring-inset ring-zinc-200">{SOURCE_LABEL[src]}</span>;
 }
 
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
@@ -128,7 +128,7 @@ export function Eyebrow({ children, className }: { children: ReactNode; classNam
 }
 
 export function Kbd({ children }: { children: ReactNode }) {
-  return <kbd className="inline-grid h-5 min-w-5 place-items-center rounded border border-zinc-200 bg-white px-1 font-mono text-[10.5px] text-zinc-500">{children}</kbd>;
+  return <kbd className="inline-grid h-5 min-w-5 place-items-center rounded border border-zinc-200 bg-white px-1 font-mono text-[11px] text-zinc-500">{children}</kbd>;
 }
 
 /* ================= Layout ================= */
@@ -236,6 +236,7 @@ export function TabNav({ items, className }: { items: { href: string; label: Rea
           <Link
             key={t.href}
             href={t.href}
+            aria-current={on ? "page" : undefined}
             className={cn(
               "relative flex shrink-0 items-center gap-1.5 rounded-t-md px-3 pb-2.5 pt-1.5 text-[13.5px] font-medium transition",
               on ? "text-zinc-950 after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:bg-accent" : "text-zinc-500 hover:text-zinc-900",
@@ -253,11 +254,25 @@ export function TabNav({ items, className }: { items: { href: string; label: Rea
 /* State-based tabs. */
 export function Tabs<T extends string>({ value, options, onChange, className }: { value: T; options: { value: T; label: ReactNode }[]; onChange: (v: T) => void; className?: string }) {
   return (
-    <div className={cn("-mx-1 mb-6 flex gap-1 border-b border-zinc-200", className)}>
+    <div
+      role="tablist"
+      className={cn("-mx-1 mb-6 flex gap-1 border-b border-zinc-200", className)}
+      onKeyDown={(e) => {
+        const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const i = (options.findIndex((o) => o.value === value) + d + options.length) % options.length;
+        onChange(options[i].value);
+        (e.currentTarget.children[i] as HTMLElement | undefined)?.focus();
+      }}
+    >
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
+          role="tab"
+          aria-selected={value === o.value}
+          tabIndex={value === o.value ? 0 : -1}
           onClick={() => onChange(o.value)}
           className={cn(
             "relative flex items-center gap-1.5 px-3 pb-2.5 pt-1.5 text-[13.5px] font-medium transition",
@@ -273,11 +288,12 @@ export function Tabs<T extends string>({ value, options, onChange, className }: 
 
 export function Segmented<T extends string>({ value, options, onChange, className }: { value: T; options: { value: T; label: ReactNode }[]; onChange: (v: T) => void; className?: string }) {
   return (
-    <div className={cn("inline-flex rounded-md border border-zinc-200 bg-white p-0.5", className)}>
+    <div role="group" className={cn("inline-flex rounded-md border border-zinc-200 bg-white p-0.5", className)}>
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
+          aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn("inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-[5px] px-2.5 text-[12.5px] font-medium transition", value === o.value ? "bg-zinc-900 text-white" : "text-zinc-500 hover:text-zinc-900")}
         >
@@ -408,12 +424,12 @@ export function Progress({ value, tone = "accent", className }: { value: number;
 }
 
 export function Avatar({ initials, size = "md", className }: { initials: string; size?: "xs" | "sm" | "md" | "lg" | "xl"; className?: string }) {
-  const s = { xs: "size-6 text-[10px]", sm: "size-7 text-[10.5px]", md: "size-8 text-xs", lg: "size-11 text-sm", xl: "size-14 text-base" }[size];
+  const s = { xs: "size-6 text-[11px]", sm: "size-7 text-[11px]", md: "size-8 text-xs", lg: "size-11 text-sm", xl: "size-14 text-base" }[size];
   return <span className={cn("grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-zinc-100 to-zinc-200 font-semibold text-zinc-700 ring-1 ring-inset ring-black/5", s, className)}>{initials}</span>;
 }
 
 export function ScorePill({ v, digits = 1, className }: { v: number | null | undefined; digits?: number; className?: string }) {
-  const tone = v == null ? "text-zinc-300" : v >= 4 ? "bg-emerald-50 text-emerald-700" : v < 2.9 ? "bg-red-50 text-red-700" : "bg-zinc-100 text-zinc-700";
+  const tone = v == null ? "text-zinc-300" : v >= 4 ? "bg-emerald-50 text-emerald-700" : v < 2.75 ? "bg-red-50 text-red-700" : "bg-zinc-100 text-zinc-700";
   return <span className={cn("tabular inline-grid h-6 min-w-9 place-items-center rounded-[5px] px-1.5 text-[12.5px] font-semibold", tone, className)}>{v == null ? "—" : v.toFixed(digits)}</span>;
 }
 
@@ -486,20 +502,66 @@ export function ToggleSetting({ title, description, initial }: { title: ReactNod
 
 /* ================= Overlays ================= */
 
+const FOCUSABLE = 'a[href],button:not(:disabled),input:not(:disabled):not([type="hidden"]),select:not(:disabled),textarea:not(:disabled),[contenteditable="true"],[tabindex]:not([tabindex="-1"])';
+
+/* The last thing focused outside any dialog: where focus goes back to when a dialog closes. */
+let lastOutside: HTMLElement | null = null;
+if (typeof document !== "undefined") {
+  document.addEventListener("focusin", (e) => {
+    const t = e.target as HTMLElement;
+    if (!t.closest?.('[role="dialog"]')) lastOutside = t;
+  });
+}
+
+/* While `active`, remembers what had focus before and returns focus there afterwards. */
+export function useReturnFocus(active: boolean) {
+  useEffect(() => {
+    if (!active) return;
+    const before = lastOutside;
+    return () => {
+      if (before?.isConnected) before.focus();
+    };
+  }, [active]);
+}
+
+/* Keeps Tab and Shift+Tab inside `el`. */
+export function trapTab(e: ReactKeyboardEvent, el: HTMLElement | null) {
+  if (e.key !== "Tab" || !el) return;
+  const items = [...el.querySelectorAll<HTMLElement>(FOCUSABLE)];
+  if (!items.length) return e.preventDefault();
+  const first = items[0];
+  const last = items[items.length - 1];
+  const at = document.activeElement;
+  if (e.shiftKey && (at === first || at === el)) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && at === last) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
 export function Modal({ open, onClose, title, description, children, footer, width = 520 }: { open: boolean; onClose: () => void; title: ReactNode; description?: ReactNode; children: ReactNode; footer?: ReactNode; width?: number }) {
+  const box = useRef<HTMLDivElement>(null);
+  const titleId = useId();
   useEffect(() => {
     if (!open) return;
     const h = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
   }, [open, onClose]);
+  useReturnFocus(open);
+  // Move focus into the dialog, unless a field inside it has already taken focus (autoFocus).
+  useEffect(() => {
+    if (open && !box.current?.contains(document.activeElement)) box.current?.focus();
+  }, [open]);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[90] grid place-items-center bg-zinc-950/30 p-4 backdrop-blur-[2px]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" className="flex max-h-[calc(100vh-32px)] w-full flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[0_24px_64px_rgba(0,0,0,0.16)]" style={{ maxWidth: width, animation: "rise .16s ease-out" }}>
+      <div ref={box} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} onKeyDown={(e) => trapTab(e, box.current)} className="flex max-h-[calc(100vh-32px)] w-full flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[0_24px_64px_rgba(0,0,0,0.16)] outline-none" style={{ maxWidth: width, animation: "rise .16s ease-out" }}>
         <div className="flex items-start gap-3 px-5 pb-1 pt-5">
           <div className="min-w-0 flex-1">
-            <h3 className="text-[16px] font-semibold tracking-tight">{title}</h3>
+            <h3 id={titleId} className="text-[16px] font-semibold tracking-tight">{title}</h3>
             {description && <p className="mt-1 text-[13px] text-zinc-500">{description}</p>}
           </div>
           <IconButton icon={X} label="Close" onClick={onClose} className="-mr-1 -mt-1" />
@@ -518,19 +580,40 @@ export function Menu({ trigger, children, align = "right", width = 220 }: { trig
   const ref = useRef<HTMLDivElement>(null);
   const pop = useRef<HTMLDivElement>(null);
   const open = pos !== null;
+  // Closing from the keyboard or by choosing an item puts focus back on the button that opened the menu.
+  const [refocus, setRefocus] = useState(0);
+  const dismiss = () => {
+    setPos(null);
+    setRefocus((n) => n + 1);
+  };
+  useEffect(() => {
+    if (refocus) ref.current?.querySelector<HTMLElement>("button,a[href]")?.focus();
+  }, [refocus]);
+  useEffect(() => {
+    const b = ref.current?.querySelector<HTMLElement>("button,a[href]");
+    b?.setAttribute("aria-haspopup", "menu");
+    b?.setAttribute("aria-expanded", String(open));
+    if (open) pop.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+  }, [open]);
   useEffect(() => {
     if (!open) return;
     const close = () => setPos(null);
     const h = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && !pop.current?.contains(e.target as Node) && close();
-    const k = (e: KeyboardEvent) => e.key === "Escape" && close();
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      // Stops a dialog underneath from closing on the same key press.
+      e.stopPropagation();
+      close();
+      setRefocus((n) => n + 1);
+    };
     const sc = (e: Event) => !pop.current?.contains(e.target as Node) && close();
     document.addEventListener("mousedown", h);
-    document.addEventListener("keydown", k);
+    document.addEventListener("keydown", k, true);
     window.addEventListener("scroll", sc, true);
     window.addEventListener("resize", close);
     return () => {
       document.removeEventListener("mousedown", h);
-      document.removeEventListener("keydown", k);
+      document.removeEventListener("keydown", k, true);
       window.removeEventListener("scroll", sc, true);
       window.removeEventListener("resize", close);
     };
@@ -545,8 +628,22 @@ export function Menu({ trigger, children, align = "right", width = 220 }: { trig
     <div ref={ref} className="relative">
       <div onClick={toggle}>{trigger(open)}</div>
       {pos && (
-        <div ref={pop} className="fixed z-80 max-h-[70vh] overflow-auto rounded-lg border border-zinc-200 bg-white p-1 shadow-[0_12px_32px_rgba(0,0,0,0.12)]" style={{ width, ...pos, animation: "rise .12s ease-out" }}>
-          {children(() => setPos(null))}
+        <div
+          ref={pop}
+          role="menu"
+          onKeyDown={(e) => {
+            const items = [...(pop.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
+            const i = items.indexOf(document.activeElement as HTMLElement);
+            const to = e.key === "ArrowDown" ? (i + 1) % items.length : e.key === "ArrowUp" ? (i - 1 + items.length) % items.length : e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : -1;
+            if (e.key === "Tab") setPos(null);
+            if (to < 0 || !items.length) return;
+            e.preventDefault();
+            items[to].focus();
+          }}
+          className="fixed z-[96] max-h-[70vh] overflow-auto rounded-lg border border-zinc-200 bg-white p-1 shadow-[0_12px_32px_rgba(0,0,0,0.12)]"
+          style={{ width, ...pos, animation: "rise .12s ease-out" }}
+        >
+          {children(dismiss)}
         </div>
       )}
     </div>
@@ -563,11 +660,11 @@ export function MenuItem({ icon: Icon, children, href, onClick, hint, danger }: 
     </>
   );
   return href ? (
-    <Link href={href} className={cls} onClick={onClick}>
+    <Link href={href} role="menuitem" className={cls} onClick={onClick}>
       {inner}
     </Link>
   ) : (
-    <button type="button" className={cls} onClick={onClick}>
+    <button type="button" role="menuitem" className={cls} onClick={onClick}>
       {inner}
     </button>
   );
@@ -634,7 +731,7 @@ export function UploadButton({ onFile, accept, children, ...rest }: Omit<ButtonP
 }
 
 export function MenuLabel({ children }: { children: ReactNode }) {
-  return <div className="px-2 pb-1 pt-2 font-mono text-[10.5px] uppercase tracking-wider text-zinc-400">{children}</div>;
+  return <div className="px-2 pb-1 pt-2 font-mono text-[11px] uppercase tracking-wider text-zinc-500">{children}</div>;
 }
 
 export function MenuDivider() {
@@ -700,7 +797,7 @@ export function toolIcon(name: ToolIconName) {
   return TOOL_ICONS[name];
 }
 
-/* Placeholder for a page while its URL data resolves (used by the loading.tsx files). */
+/* Placeholder for a page while its URL data resolves (the Suspense fallback on dynamic pages). */
 export function PageSkeleton() {
   const bar = "animate-pulse rounded-md bg-zinc-200/70";
   return (

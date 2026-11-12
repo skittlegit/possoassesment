@@ -10,7 +10,7 @@ import { FLAGS, ROSTERS } from "@/lib/org";
 import { f2 } from "@/lib/scoring";
 
 const BANDS: [string, string, Tone, number, string][] = [
-  ["Development need", "< 2.75", "bad", 2.75, "#ef4444"],
+  ["Development need", "< 2.75", "bad", 1.75, "#ef4444"],
   ["Developing", "2.75 – 3.24", "warn", 0.5, "#f59e0b"],
   ["Meets", "3.25 – 3.99", "info", 0.75, "#3b82f6"],
   ["Strength", "≥ 4.00", "ok", 1, "#10b981"],
@@ -30,19 +30,19 @@ export function Scoring({ eng }: { eng: string }) {
           <PanelHeader title="Completion rules" />
           <div className="px-4">
             <SettingRow title={<span className="font-normal">Min. tools per competency</span>}>
-              <Select className="w-20">
+              <Select className="w-20" aria-label="Minimum tools per competency">
                 <option>2</option>
                 <option>3</option>
               </Select>
             </SettingRow>
             <SettingRow title={<span className="font-normal">If a tool is missing</span>}>
-              <Select className="w-40">
+              <Select className="w-40" aria-label="If a tool is missing">
                 <option>Re-weight the rest</option>
                 <option>Hold the score</option>
               </Select>
             </SettingRow>
             <SettingRow title={<span className="font-normal">Rating scale</span>}>
-              <Select className="w-40">
+              <Select className="w-40" aria-label="Rating scale">
                 <option>1–5, half points</option>
                 <option>1–5, whole points</option>
               </Select>
@@ -71,13 +71,13 @@ export function Scoring({ eng }: { eng: string }) {
           <PanelHeader title="Calibration triggers" />
           <div className="px-4">
             <SettingRow title={<span className="font-normal">Assessors differ by</span>}>
-              <Input className="w-20 text-right font-mono" defaultValue="1.0" />
+              <Input className="w-20 text-right font-mono" defaultValue="1.0" aria-label="Assessors differ by (points)" />
             </SettingRow>
             <SettingRow title={<span className="font-normal">Tool spread exceeds</span>}>
-              <Input className="w-20 text-right font-mono" defaultValue="1.5" />
+              <Input className="w-20 text-right font-mono" defaultValue="1.5" aria-label="Tool spread exceeds (points)" />
             </SettingRow>
             <SettingRow title={<span className="font-normal">Sign-off before reports</span>}>
-              <Toggle on={signoff} onChange={setSignoff} />
+              <Toggle on={signoff} onChange={setSignoff} label="Sign-off before reports" />
             </SettingRow>
           </div>
         </Panel>

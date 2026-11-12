@@ -23,7 +23,7 @@ export function EngagementHeader({ id }: { id: string }) {
         title={
           <span className="flex flex-wrap items-center gap-3">
             {e.name}
-            <span className="font-normal text-zinc-400">{e.cohort}</span>
+            <span className="font-normal text-zinc-500">{e.cohort}</span>
           </span>
         }
         meta={

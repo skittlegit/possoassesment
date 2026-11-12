@@ -68,7 +68,7 @@ export default function Schedule() {
                         </div>
                       </div>
                     </Td>
-                    <Td className="whitespace-nowrap">{beiBooked ? tools.bei.when : <span className="text-zinc-400">Book by Mon 5 Oct</span>}</Td>
+                    <Td className="whitespace-nowrap">{beiBooked ? tools.bei.when : <span className="text-zinc-500">Book by Mon 5 Oct</span>}</Td>
                     <Td>{beiBooked ? <Badge tone="info" dot>Booked</Badge> : <Badge tone="warn" dot>Not booked</Badge>}</Td>
                     <Td className="text-right">
                       <Button size="sm" variant={beiBooked ? "secondary" : "primary"} href="/portal/assessments/bei">
@@ -107,7 +107,7 @@ export default function Schedule() {
           <div className="p-4">
             <div className="grid grid-cols-7 gap-1 text-center text-[12.5px]">
               {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
-                <div key={i} className="pb-1 font-mono text-[10.5px] text-zinc-400">
+                <div key={i} className="pb-1 font-mono text-[11px] text-zinc-500">
                   {d}
                 </div>
               ))}

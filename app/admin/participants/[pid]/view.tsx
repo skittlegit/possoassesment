@@ -59,7 +59,7 @@ export function ParticipantOverview({ pid }: { pid: string }) {
                         <span className="flex flex-wrap items-center gap-x-1.5 text-[13px]">
                           {ST[s][1]}
                           <span className="whitespace-nowrap">{ST[s][0]}</span>
-                          {isAnanya && s !== "done" && <span className="text-zinc-400">· {tools[t.id].when}</span>}
+                          {isAnanya && s !== "done" && <span className="text-zinc-500">· {tools[t.id].when}</span>}
                         </span>
                       </Td>
                       <Td>
@@ -122,7 +122,7 @@ export function ParticipantOverview({ pid }: { pid: string }) {
                   {b.label}
                 </Badge>
               </div>
-              <HBars labelWidth={140} rows={COMPETENCIES.map((c) => ({ label: c.name, value: cmp[c.id] ?? null, bench: cohortAvg(c.id) }))} />
+              <HBars labelWidth={140} rows={COMPETENCIES.map((c) => ({ label: c.name, value: cmp[c.id] ?? null, bench: cohortAvg(c.id) ?? undefined }))} />
             </div>
           ) : (
             <EmptyState icon={ChartColumn} title="No scores yet">

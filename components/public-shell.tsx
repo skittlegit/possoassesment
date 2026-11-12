@@ -84,7 +84,7 @@ export function PublicFooter({ compact }: { compact?: boolean }) {
           ] as [string, string[][]][]
         ).map(([t, items]) => (
           <div key={t}>
-            <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-400">{t}</div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-500">{t}</div>
             <ul className="mt-3 flex flex-col gap-2 text-[13.5px]">
               {items.map(([l, h]) => (
                 <li key={l}>
@@ -98,7 +98,7 @@ export function PublicFooter({ compact }: { compact?: boolean }) {
         ))}
       </div>
       <div className="border-t border-zinc-100">
-        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-4 px-5 py-4 text-xs text-zinc-400 lg:px-8">
+        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-4 px-5 py-4 text-xs text-zinc-500 lg:px-8">
           <span>© 2026 PossoBuild · Prototype with mock data</span>
           <span className="ml-auto flex items-center gap-1.5">
             <span className="size-1.5 rounded-full bg-emerald-500" /> All systems operational

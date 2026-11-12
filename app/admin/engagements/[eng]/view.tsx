@@ -125,7 +125,7 @@ export function EngagementOverview({ eng }: { eng: string }) {
           ].map(([d, t, done]) => (
             <div key={t as string} className="flex items-center gap-3 border-b border-zinc-100 px-4 py-2.5 text-[13px] last:border-0">
               <span className="w-12 font-mono text-xs text-zinc-500">{d}</span>
-              <span className={done ? "text-zinc-400 line-through" : ""}>{t}</span>
+              <span className={done ? "text-zinc-500 line-through" : ""}>{t}</span>
             </div>
           ))}
         </Panel>

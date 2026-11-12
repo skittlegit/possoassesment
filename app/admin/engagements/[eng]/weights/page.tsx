@@ -1,16 +1,14 @@
 "use client";
 
 import { Lock, RotateCcw, TriangleAlert } from "lucide-react";
-import { useState } from "react";
 import { HBars, seqColor } from "@/components/charts";
 import { useApp } from "@/components/providers";
-import { Avatar, Badge, Button, Callout, Panel, PanelHeader, SourceBadge, Toggle } from "@/components/ui";
+import { Avatar, Badge, Button, Callout, Panel, PanelHeader, SourceBadge } from "@/components/ui";
 import { COMPETENCIES, tool } from "@/lib/data";
 import { ANANYA_SCORES, band, cohortAvg, composite, f2, MATRIX_NAMES, MATRIX_TOOLS } from "@/lib/scoring";
 
 export default function Weights() {
   const { weights, setWeight, resetWeights, toast } = useApp();
-  const [psy, setPsy] = useState(false);
   const cmp = composite(ANANYA_SCORES, weights);
   const b = band(cmp.overall);
   const totals = Object.fromEntries(COMPETENCIES.map((c) => [c.id, MATRIX_TOOLS.reduce((a, t) => a + (weights[t][c.id] || 0), 0)]));
@@ -67,7 +65,7 @@ export default function Weights() {
                           value={v || ""}
                           placeholder="·"
                           aria-label={`${MATRIX_NAMES[t]} weight for ${c.name}`}
-                          onChange={(e) => setWeight(t, c.id, +e.target.value || 0)}
+                          onChange={(e) => setWeight(t, c.id, Math.max(0, Math.min(100, Math.round(+e.target.value) || 0)))}
                           className="tabular w-full bg-transparent text-center font-mono text-[13px] font-medium text-inherit outline-none placeholder:text-zinc-300 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
                         />
                       </td>
@@ -96,11 +94,7 @@ export default function Weights() {
           )}
           <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-zinc-100 pt-4 text-xs text-zinc-500">
             <span className="flex items-center gap-1.5">
-              <Lock className="size-3.5" /> SOSIE and Raven&apos;s are vendor-scored
-            </span>
-            <span className="ml-auto flex items-center gap-2.5">
-              Include vendor psychometrics in composite
-              <Toggle on={psy} onChange={setPsy} />
+              <Lock className="size-3.5 shrink-0" /> SOSIE and Raven&apos;s are vendor-scored. They inform the report narrative and are not part of the composite.
             </span>
           </div>
         </Panel>
@@ -120,7 +114,7 @@ export default function Weights() {
               </Badge>
             </div>
             <div className="mt-5">
-              <HBars labelWidth={150} rows={COMPETENCIES.map((c) => ({ label: c.name, value: cmp[c.id], bench: cohortAvg(c.id) }))} />
+              <HBars labelWidth={150} rows={COMPETENCIES.map((c) => ({ label: c.name, value: cmp[c.id], bench: cohortAvg(c.id) ?? undefined }))} />
             </div>
             <div className="mt-4 flex gap-4 text-xs text-zinc-500">
               <span className="flex items-center gap-1.5">

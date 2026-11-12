@@ -45,7 +45,7 @@ export default function Battery() {
                 <div className="mb-2 flex items-baseline gap-3">
                   <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-500">Phase {ph}</span>
                   <span className="text-[13.5px] font-medium">{PHASES[ph].name}</span>
-                  <span className="tabular ml-auto font-mono text-xs text-zinc-400">{list.reduce((a, b) => a + b.dur, 0)} min</span>
+                  <span className="tabular ml-auto font-mono text-xs text-zinc-500">{list.reduce((a, b) => a + b.dur, 0)} min</span>
                 </div>
                 <Panel className="divide-y divide-zinc-100">
                   {list.map((x) => (

@@ -27,7 +27,7 @@ export default function Results() {
           <Panel className="divide-y divide-zinc-100">
             {STEPS.map(([t, d, x], i) => (
               <div key={t} className="grid grid-cols-[32px_1fr_auto] gap-x-2 px-4 py-3.5">
-                <span className="font-mono text-xs text-zinc-400">0{i + 1}</span>
+                <span className="font-mono text-xs text-zinc-500">0{i + 1}</span>
                 <div>
                   <div className="text-[13.5px] font-medium">{t}</div>
                   <p className="mt-0.5 text-[13px] leading-relaxed text-zinc-500">{x}</p>

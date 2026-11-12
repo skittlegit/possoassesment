@@ -2,7 +2,7 @@
 
 import { ArrowRight, FileText, Inbox, Paperclip } from "lucide-react";
 import { useState } from "react";
-import { PlayerBar, QuestionMeta, SubmitDialog, Timer, useCountdown } from "@/components/player";
+import { PlayerBar, QuestionMeta, SubmitDialog, Timer, useToolTimer } from "@/components/player";
 import { useApp } from "@/components/providers";
 import { Avatar, Button, cn, Field, Select, Textarea } from "@/components/ui";
 import { INBASKET, tool } from "@/lib/data";
@@ -16,8 +16,10 @@ const PRIO: Record<P, { label: string; on: string; chip: string }> = {
   L: { label: "Low", on: "border-zinc-700 bg-zinc-700 text-white", chip: "bg-zinc-100 text-zinc-600" },
 };
 
+const DELEGATE = "Delegate with instructions";
+
 function PrioChip({ p }: { p: P }) {
-  return <span className={cn("grid h-5 w-5 place-items-center rounded font-mono text-[10.5px] font-bold", PRIO[p].chip)}>{p}</span>;
+  return <span className={cn("grid h-5 w-5 place-items-center rounded font-mono text-[11px] font-bold", PRIO[p].chip)}>{p}</span>;
 }
 
 export function InBasketPlayer() {
@@ -27,13 +29,20 @@ export function InBasketPlayer() {
   const [sel, setSel] = useState(1);
   const [r, setR] = useState<Record<number, R>>({ 1: { p: "H", a: "Handle personally now" }, 2: { p: "H", a: "Handle personally now" } });
   const [submit, setSubmit] = useState(false);
-  const secs = useCountdown(2480);
+  const [started, setStarted] = useState(false);
+  const secs = useToolTimer("inbasket", 3600, started);
+  const openInbox = () => {
+    setStarted(true);
+    setStage("inbox");
+  };
 
   const actioned = (id: number) => !!(r[id]?.p && r[id]?.a);
   const done = INBASKET.mails.filter((m) => actioned(m.id)).length;
   const m = INBASKET.mails.find((x) => x.id === sel)!;
   const cur = r[sel] ?? {};
   const set = (k: keyof R, v: string) => setR((s) => ({ ...s, [sel]: { ...s[sel], [k]: v } }));
+  // Choosing "delegate" records the person shown in the dropdown, even if the participant never changes it.
+  const setAction = (a: string) => setR((s) => ({ ...s, [sel]: { ...s[sel], a, to: a === DELEGATE ? (s[sel]?.to ?? INBASKET.team[0]) : s[sel]?.to } }));
 
   const next = () => {
     if (!actioned(sel)) return toast("Set a priority and an action first");
@@ -47,16 +56,16 @@ export function InBasketPlayer() {
   if (stage === "brief") {
     return (
       <>
-        <PlayerBar tool={t} label="Briefing · timer not started" />
+        <PlayerBar tool={t} label={started ? "Briefing · timer running" : "Briefing · timer not started"} timer={started ? <Timer secs={secs} total={3600} /> : undefined} />
         <div className="mx-auto w-full max-w-3xl px-6 pb-24 pt-12">
           <QuestionMeta>Briefing</QuestionMeta>
-          <h1 className="mt-3 text-[30px] font-semibold leading-tight tracking-[-0.025em]">You have 120 minutes before your flight.</h1>
+          <h1 className="mt-3 text-[30px] font-semibold leading-tight tracking-[-0.025em]">You have 60 minutes before you leave for your flight.</h1>
           <p className="mt-4 text-[16px] leading-relaxed text-zinc-600">{INBASKET.profile}</p>
           <h2 className="mb-4 mt-12 text-lg font-semibold tracking-tight">What happened</h2>
           <ol className="flex flex-col gap-4">
             {INBASKET.scenario.map((x, i) => (
               <li key={i} className="grid grid-cols-[32px_1fr] text-[15px] leading-relaxed text-zinc-700">
-                <span className="font-mono text-[13px] text-zinc-400">0{i + 1}</span>
+                <span className="font-mono text-[13px] text-zinc-500">0{i + 1}</span>
                 {x}
               </li>
             ))}
@@ -64,13 +73,13 @@ export function InBasketPlayer() {
           <h2 className="mb-4 mt-12 text-lg font-semibold tracking-tight">Your calendar</h2>
           <div className="grid grid-cols-7 gap-1 text-center text-[13px]">
             {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
-              <div key={i} className="pb-1 font-mono text-[11px] text-zinc-400">
+              <div key={i} className="pb-1 font-mono text-[11px] text-zinc-500">
                 {d}
               </div>
             ))}
             <div />
             {Array.from({ length: 30 }, (_, i) => i + 1).map((d) => (
-              <div key={d} className={cn("tabular rounded-md py-2", d === 17 || d === 20 ? "bg-zinc-950 font-semibold text-white" : d === 29 ? "bg-accent font-semibold text-white" : d >= 21 && d <= 28 ? "bg-zinc-100 text-zinc-400" : "text-zinc-700")}>
+              <div key={d} className={cn("tabular rounded-md py-2", d === 17 || d === 20 ? "bg-zinc-950 font-semibold text-white" : d === 29 ? "bg-accent font-semibold text-white" : d >= 21 && d <= 28 ? "bg-zinc-100 text-zinc-500" : "text-zinc-700")}>
                 {d}
               </div>
             ))}
@@ -79,9 +88,9 @@ export function InBasketPlayer() {
           <h2 className="mb-3 mt-12 text-lg font-semibold tracking-tight">Your task</h2>
           <p className="text-[15px] leading-relaxed text-zinc-700">For each of the 10 items, set a priority (High, Medium, Low), choose the best action and write a short instruction where it helps. You won&apos;t be reachable until 29 September, so be clear.</p>
           <div className="mt-12 flex items-center gap-4 border-t border-zinc-100 pt-6">
-            <span className="text-[13.5px] text-zinc-500">60 minutes · the timer starts when you open the inbox</span>
-            <Button variant="primary" size="lg" icon={Inbox} className="ml-auto" onClick={() => setStage("inbox")}>
-              Open inbox
+            <span className="text-[13.5px] text-zinc-500">{started ? "The timer is running" : "60 minutes · the timer starts when you open the inbox"}</span>
+            <Button variant="primary" size="lg" icon={Inbox} className="ml-auto" onClick={openInbox}>
+              {started ? "Back to inbox" : "Open inbox"}
             </Button>
           </div>
         </div>
@@ -107,7 +116,7 @@ export function InBasketPlayer() {
         <div className="min-h-0 overflow-auto border-zinc-100 max-lg:max-h-80 lg:border-r">
           <div className="sticky top-0 z-10 flex items-center border-b border-zinc-100 bg-white px-4 py-2.5">
             <QuestionMeta>Inbox · Sanjit Kumar</QuestionMeta>
-            <span className="ml-auto font-mono text-[11px] text-zinc-400">{10 - done} left</span>
+            <span className="ml-auto font-mono text-[11px] text-zinc-500">{10 - done} left</span>
           </div>
           {INBASKET.mails.map((x) => {
             const rr = r[x.id];
@@ -118,7 +127,7 @@ export function InBasketPlayer() {
                 <div className="flex items-center gap-2">
                   {!actioned(x.id) && <span className="size-1.5 shrink-0 rounded-full bg-accent" />}
                   <span className={cn("truncate text-[13.5px]", actioned(x.id) ? "text-zinc-500" : "font-semibold")}>{x.from}</span>
-                  <span className="ml-auto shrink-0 font-mono text-[10.5px] text-zinc-400">{x.time}</span>
+                  <span className="ml-auto shrink-0 font-mono text-[11px] text-zinc-500">{x.time}</span>
                 </div>
                 <div className="mt-0.5 truncate text-[13px] text-zinc-600">{x.sub}</div>
                 {actioned(x.id) ? (
@@ -128,7 +137,7 @@ export function InBasketPlayer() {
                   </div>
                 ) : (
                   x.att && (
-                    <div className="mt-1 flex items-center gap-1 text-[11.5px] text-zinc-400">
+                    <div className="mt-1 flex items-center gap-1 text-[11.5px] text-zinc-500">
                       <Paperclip className="size-3" /> {x.att}
                     </div>
                   )
@@ -172,23 +181,23 @@ export function InBasketPlayer() {
                 <Field label="Priority">
                   <div className="flex gap-1.5">
                     {(["H", "M", "L"] as P[]).map((p) => (
-                      <button key={p} onClick={() => set("p", p)} className={cn("h-9 rounded-md border px-3 text-[13px] font-medium transition", cur.p === p ? PRIO[p].on : "border-zinc-200 bg-white text-zinc-500 hover:border-zinc-400")}>
+                      <button key={p} onClick={() => set("p", p)} aria-pressed={cur.p === p} className={cn("h-9 rounded-md border px-3 text-[13px] font-medium transition", cur.p === p ? PRIO[p].on : "border-zinc-200 bg-white text-zinc-500 hover:border-zinc-400")}>
                         {PRIO[p].label}
                       </button>
                     ))}
                   </div>
                 </Field>
                 <Field label="Action" className="min-w-52 flex-1">
-                  <Select value={cur.a ?? ""} onChange={(e) => set("a", e.target.value)}>
+                  <Select value={cur.a ?? ""} onChange={(e) => setAction(e.target.value)}>
                     <option value="">Choose an action…</option>
                     {INBASKET.actions.map((a) => (
                       <option key={a}>{a}</option>
                     ))}
                   </Select>
                 </Field>
-                {cur.a === "Delegate with instructions" && (
+                {cur.a === DELEGATE && (
                   <Field label="Delegate to" className="min-w-48">
-                    <Select value={cur.to ?? ""} onChange={(e) => set("to", e.target.value)}>
+                    <Select value={cur.to ?? INBASKET.team[0]} onChange={(e) => set("to", e.target.value)}>
                       {INBASKET.team.map((x) => (
                         <option key={x}>{x}</option>
                       ))}
@@ -196,7 +205,7 @@ export function InBasketPlayer() {
                   </Field>
                 )}
               </div>
-              <Textarea rows={2} className="mt-3" value={cur.n ?? ""} onChange={(e) => set("n", e.target.value)} placeholder="Reply or instruction (optional, read by an assessor)…" />
+              <Textarea rows={2} className="mt-3" aria-label="Reply or instruction" value={cur.n ?? ""} onChange={(e) => set("n", e.target.value)} placeholder="Reply or instruction (optional, read by an assessor)…" />
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <span className="text-xs text-zinc-500">{actioned(sel) ? "Saved" : "Set a priority and an action to mark this item done"}</span>
                 {done >= 8 && (

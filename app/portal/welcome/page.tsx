@@ -30,8 +30,8 @@ export default function Welcome() {
         right={
           <ol className="hidden items-center gap-4 text-[13px] sm:flex">
             {STEPS.map((s, i) => (
-              <li key={s} className={cn("flex items-center gap-2", i === step ? "font-medium text-zinc-950" : "text-zinc-400")}>
-                <span className={cn("grid size-5 place-items-center rounded-full font-mono text-[10.5px]", i < step ? "bg-zinc-900 text-white" : i === step ? "bg-accent text-white" : "border border-zinc-300")}>{i < step ? <Check className="size-3" strokeWidth={3} /> : i + 1}</span>
+              <li key={s} className={cn("flex items-center gap-2", i === step ? "font-medium text-zinc-950" : "text-zinc-500")}>
+                <span className={cn("grid size-5 place-items-center rounded-full font-mono text-[11px]", i < step ? "bg-zinc-900 text-white" : i === step ? "bg-accent text-white" : "border border-zinc-300")}>{i < step ? <Check className="size-3" strokeWidth={3} /> : i + 1}</span>
                 {s}
               </li>
             ))}
@@ -55,7 +55,7 @@ export default function Welcome() {
                     {TOOLS.filter((t) => t.phase === ph).map((t) => (
                       <div key={t.id} className="flex items-center gap-3 px-4 py-2.5 text-[13.5px]">
                         <span className="flex-1">{t.name}</span>
-                        <span className="font-mono text-xs text-zinc-400">{t.dur} min</span>
+                        <span className="font-mono text-xs text-zinc-500">{t.dur} min</span>
                       </div>
                     ))}
                   </div>

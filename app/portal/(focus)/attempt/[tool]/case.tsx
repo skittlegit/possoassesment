@@ -3,7 +3,7 @@
 import { ArrowLeft, ArrowRight, Bold, Heading, Italic, List, ListOrdered, Paperclip, Trash2, Undo2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { BarChart } from "@/components/charts";
-import { OptionButton, PlayerBar, QNav, QuestionMeta, SubmitDialog, Timer, useCountdown } from "@/components/player";
+import { OptionButton, PlayerBar, QNav, QuestionMeta, SubmitDialog, Timer, useToolTimer } from "@/components/player";
 import { useApp } from "@/components/providers";
 import { Button, cn, IconButton, Segmented } from "@/components/ui";
 import { CASE, tool } from "@/lib/data";
@@ -14,7 +14,7 @@ const MEMO = `<h3>Recommendation: recovering RMX output after the mixer breakdow
 
 export function CasePlayer() {
   const t = tool("case")!;
-  const secs = useCountdown(2851);
+  const secs = useToolTimer("case", 2851);
   const { toast } = useApp();
   const [tab, setTab] = useState<DocTab>("overview");
   const [part, setPart] = useState<"A" | "B">("A");
@@ -109,7 +109,7 @@ export function CasePlayer() {
                 <p>{CASE.role}</p>
                 <h4>Your plants</h4>
                 <table className="w-full text-[14px]">
-                  <thead className="text-left font-mono text-[11px] uppercase tracking-wide text-zinc-400">
+                  <thead className="text-left font-mono text-[11px] uppercase tracking-wide text-zinc-500">
                     <tr className="border-b border-zinc-200">
                       <th className="py-2 font-medium">Plant</th>
                       <th className="py-2 text-right font-medium">Mixers</th>
@@ -235,10 +235,13 @@ export function CasePlayer() {
                     <IconButton icon={ListOrdered} label="Numbers" onClick={() => exec("insertOrderedList")} />
                     <span className="mx-1 h-4 w-px bg-zinc-200" />
                     <IconButton icon={Undo2} label="Undo" onClick={() => exec("undo")} />
-                    <span className={cn("tabular ml-auto px-2 font-mono text-xs", words >= 300 && words <= 500 ? "text-emerald-700" : "text-zinc-400")}>{words} / 300–500 words</span>
+                    <span className={cn("tabular ml-auto px-2 font-mono text-xs", words >= 300 && words <= 500 ? "text-emerald-700" : "text-zinc-500")}>{words} / 300–500 words</span>
                   </div>
                   <div
                     ref={memo}
+                    role="textbox"
+                    aria-multiline="true"
+                    aria-label="Recommendation memo"
                     contentEditable
                     suppressContentEditableWarning
                     onInput={countWords}
@@ -251,7 +254,7 @@ export function CasePlayer() {
                       <Paperclip className="size-4 text-zinc-400" />
                       <div className="flex-1">
                         <div className="text-[13.5px] font-medium">{n}</div>
-                        <div className="font-mono text-[11px] text-zinc-400">{meta}</div>
+                        <div className="font-mono text-[11px] text-zinc-500">{meta}</div>
                       </div>
                       <IconButton
                         icon={Trash2}
@@ -271,8 +274,11 @@ export function CasePlayer() {
                   className="hidden"
                   onChange={(e) => {
                     const f = e.target.files?.[0];
-                    if (f) setFiles((x) => [...x, [f.name, `${Math.max(1, Math.round(f.size / 1024))} KB · just now`]]);
                     e.target.value = "";
+                    if (!f) return;
+                    if (f.size > 10 * 1024 * 1024) return toast(`${f.name} is over 10 MB. Choose a smaller file.`);
+                    // Uploading a file with the same name replaces the earlier copy.
+                    setFiles((x) => [...x.filter(([n]) => n !== f.name), [f.name, `${Math.max(1, Math.round(f.size / 1024))} KB · just now`]]);
                   }}
                 />
                 <button type="button" onClick={() => fileInput.current?.click()} className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-zinc-300 py-3.5 text-[13px] text-zinc-500 hover:border-zinc-400">

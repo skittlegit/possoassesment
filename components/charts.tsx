@@ -44,7 +44,7 @@ export function BarChart({ data, highlight, height = 180 }: { data: [string, num
 }
 
 /* Horizontal bars on a 0–max scale with an optional benchmark tick. */
-export function HBars({ rows, max = 5, labelWidth = 170, valueFmt = (v: number) => v.toFixed(2) }: { rows: { label: string; value: number | null; bench?: number }[]; max?: number; labelWidth?: number; valueFmt?: (v: number) => string }) {
+export function HBars({ rows, max = 5, labelWidth = 170, valueFmt = (v: number) => v.toFixed(2) }: { rows: { label: string; value: number | null; bench?: number | null }[]; max?: number; labelWidth?: number; valueFmt?: (v: number) => string }) {
   return (
     <div className="flex flex-col gap-2.5">
       {rows.map((r) => (

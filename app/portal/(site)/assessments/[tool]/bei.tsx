@@ -94,7 +94,7 @@ export function BeiDetail() {
                 </>
               ) : (
                 <>
-                  <div className="text-[13.5px]">{slot ?? <span className="text-zinc-400">Choose a slot</span>}</div>
+                  <div className="text-[13.5px]">{slot ?? <span className="text-zinc-500">Choose a slot</span>}</div>
                   <Button
                     variant="primary"
                     block

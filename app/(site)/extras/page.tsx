@@ -93,7 +93,7 @@ export default function Extras() {
       <nav className="mb-10 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px]">
         {AREAS.map((a) => (
           <a key={a.id} href={`#${a.id}`} className="-my-1 py-1 text-zinc-500 hover:text-zinc-950">
-            {a.name} <span className="tabular text-zinc-400">{a.items.length}</span>
+            {a.name} <span className="tabular text-zinc-500">{a.items.length}</span>
           </a>
         ))}
         <span className="flex items-center gap-2 text-xs text-zinc-500 sm:ml-auto">

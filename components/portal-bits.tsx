@@ -23,7 +23,7 @@ export function ToolRow({ t, status, when }: { t: Tool; status: ToolStatus; when
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2 text-[13.5px] font-medium">
           <span className="truncate">{t.name}</span>
-          {t.ai && <span className="rounded-[4px] bg-zinc-900 px-1 font-mono text-[9.5px] font-medium uppercase tracking-wider text-white">AI</span>}
+          {t.ai && <span className="rounded-[4px] bg-zinc-900 px-1 font-mono text-[11px] font-medium uppercase tracking-wider text-white">AI</span>}
         </div>
         <div className="truncate text-xs text-zinc-500">
           {t.mode} · {t.dur} min

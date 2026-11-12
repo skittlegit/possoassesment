@@ -53,12 +53,12 @@ The {client_name} Talent team`);
         <Panel className="divide-y divide-zinc-100">
           {tpls.map(([n, I, s, k], i) => (
             <button key={n} onClick={() => setSel(i)} className={cn("flex w-full items-center gap-3 px-3 py-2.5 text-left transition", sel === i ? "bg-accent-soft/60" : "hover:bg-zinc-50")}>
-              <I className={cn("size-4 shrink-0", sel === i ? "text-accent" : "text-zinc-400")} />
+              <I className={cn("size-4 shrink-0", sel === i ? "text-accent" : "text-zinc-500")} />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[13px] font-medium">{n}</div>
                 <div className="text-xs text-zinc-500">{s}</div>
               </div>
-              <span className="font-mono text-[10.5px] uppercase text-zinc-400">{k}</span>
+              <span className="font-mono text-[11px] uppercase text-zinc-500">{k}</span>
             </button>
           ))}
         </Panel>

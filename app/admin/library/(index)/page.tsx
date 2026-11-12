@@ -53,7 +53,7 @@ export default function ToolTemplates() {
                 </div>
               </Td>
               <Td className="text-zinc-600">{n === "Group Discussion" ? "Live, multi-party" : "Form"}</Td>
-              <Td>{n === "Group Discussion" ? <SourceBadge src="assr" /> : <span className="text-xs text-zinc-400">Narrative only</span>}</Td>
+              <Td>{n === "Group Discussion" ? <SourceBadge src="assr" /> : <span className="text-xs text-zinc-500">Narrative only</span>}</Td>
               <Td className="text-zinc-500">{n === "Group Discussion" ? "Live, 4–6 participants" : "Self-paced"}</Td>
               <Td className="font-mono text-xs text-zinc-500">v0.3</Td>
               <Td className="tabular text-right">0</Td>

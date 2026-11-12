@@ -2,6 +2,7 @@
 
 import { Check, ChevronRight, Unlock } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useApp } from "@/components/providers";
 import { Button, Callout, DescriptionList, PageHeader, Panel, PanelHeader, ToolIcon } from "@/components/ui";
@@ -10,10 +11,14 @@ import { ANANYA, TOOL_ROUTE, TOOLS, tool, type ToolId } from "@/lib/data";
 export function Complete({ raw }: { raw: string }) {
   const id = raw as ToolId;
   const t = tool(id)!;
-  const { tools, completeTool } = useApp();
+  const { tools } = useApp();
+  const router = useRouter();
+  const submitted = tools[id].status === "done";
+  // This page only confirms a submission. Opened for a tool that hasn't been submitted, it sends you to that tool.
   useEffect(() => {
-    if (tools[id].status !== "done") completeTool(id);
-  }, [id, tools, completeTool]);
+    if (!submitted) router.replace(TOOL_ROUTE(id));
+  }, [submitted, id, router]);
+  if (!submitted) return null;
   const doneCount = TOOLS.filter((x) => tools[x.id].status === "done").length;
   const next = TOOLS.find((x) => x.id !== id && (tools[x.id].status === "todo" || tools[x.id].status === "progress"));
 

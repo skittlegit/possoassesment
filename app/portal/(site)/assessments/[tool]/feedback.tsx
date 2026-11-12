@@ -178,7 +178,7 @@ export function FeedbackDetail() {
                 const i = page * PER_PAGE + k;
                 return (
                   <div key={i} className="px-4 py-4">
-                    <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-400">{c}</div>
+                    <div className="font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-500">{c}</div>
                     <div className="mt-1 text-[14px] font-medium">{q}</div>
                     <div className="mt-3 grid grid-cols-5 overflow-hidden rounded-md border border-zinc-200">
                       {SCALE.map((l, j) => (

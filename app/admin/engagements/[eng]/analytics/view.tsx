@@ -106,7 +106,7 @@ export function Analytics({ eng }: { eng: string }) {
                         {c.name}
                       </th>
                     ))}
-                    <th className="pb-2 align-bottom font-mono text-[11px] font-medium text-zinc-400">n</th>
+                    <th className="pb-2 align-bottom font-mono text-[11px] font-medium text-zinc-500">n</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -122,7 +122,7 @@ export function Analytics({ eng }: { eng: string }) {
                           </td>
                         );
                       })}
-                      <td className="tabular text-center font-mono text-xs text-zinc-400">{scored.filter((p) => p.fn === f).length}</td>
+                      <td className="tabular text-center font-mono text-xs text-zinc-500">{scored.filter((p) => p.fn === f).length}</td>
                     </tr>
                   ))}
                 </tbody>

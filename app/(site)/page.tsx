@@ -60,7 +60,7 @@ function ProductPreview() {
         <span className="size-2.5 rounded-full bg-zinc-200" />
         <span className="size-2.5 rounded-full bg-zinc-200" />
         <span className="size-2.5 rounded-full bg-zinc-200" />
-        <span className="mx-auto hidden rounded-md bg-zinc-50 px-3 py-0.5 font-mono text-[11px] text-zinc-400 ring-1 ring-zinc-200 sm:block">app.possobuild.ai/admin/engagements/deloitte-jmac-c3</span>
+        <span className="mx-auto hidden rounded-md bg-zinc-50 px-3 py-0.5 font-mono text-[11px] text-zinc-500 ring-1 ring-zinc-200 sm:block">app.possobuild.ai/admin/engagements/deloitte-jmac-c3</span>
       </div>
       <div className="border-b border-zinc-200 bg-white">
         <div className="flex h-11 items-center gap-2.5 px-5 text-[13px]">
@@ -81,7 +81,7 @@ function ProductPreview() {
           <div className="flex flex-wrap items-center gap-3">
             <ClientLogo className="text-[15px]" />
             <span className="text-[17px] font-semibold tracking-tight">Junior Managers AC</span>
-            <span className="text-zinc-400">Cohort 3</span>
+            <span className="text-zinc-500">Cohort 3</span>
             <StageBadge stage="scoring" />
           </div>
           <Panel className="p-4">
@@ -125,7 +125,7 @@ function ProductPreview() {
         <Panel className="hidden lg:block">
           <PanelHeader title="Ananya Rao · composite" description="Tick marks the cohort average" />
           <div className="p-4">
-            <HBars labelWidth={120} rows={COMPETENCIES.map((c) => ({ label: c.name, value: cmp[c.id], bench: cohortAvg(c.id) }))} />
+            <HBars labelWidth={120} rows={COMPETENCIES.map((c) => ({ label: c.name, value: cmp[c.id], bench: cohortAvg(c.id) ?? undefined }))} />
           </div>
         </Panel>
       </div>
@@ -138,7 +138,7 @@ export default function Landing() {
   return (
     <>
       <section className="mx-auto max-w-[1320px] px-5 pb-10 pt-8 lg:px-8">
-        <Badge tone="outline" className="h-6 px-2.5 font-mono text-[10.5px] uppercase tracking-[0.08em]">
+        <Badge tone="outline" className="h-6 px-2.5 font-mono text-[11px] uppercase tracking-[0.08em]">
           <span className="size-1.5 rounded-full bg-accent" /> Assessment centre platform
         </Badge>
         <h1 className="mt-5 max-w-3xl text-[38px] font-semibold leading-[1.08] tracking-[-0.03em] md:text-[48px]">Run assessment centres end to end, and score them with evidence.</h1>
@@ -259,7 +259,7 @@ export default function Landing() {
             <Panel className="divide-y divide-zinc-100">
               {ADAPTERS.map(([n, d, src], i) => (
                 <div key={n} className="grid grid-cols-[28px_1fr_auto] gap-x-3 px-4 py-3.5">
-                  <span className="font-mono text-xs text-zinc-400">0{i + 1}</span>
+                  <span className="font-mono text-xs text-zinc-500">0{i + 1}</span>
                   <div>
                     <div className="text-[13.5px] font-medium">{n}</div>
                     <p className="mt-0.5 text-[13px] leading-relaxed text-zinc-500">{d}</p>

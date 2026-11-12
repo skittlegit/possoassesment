@@ -62,7 +62,7 @@ export function PsychometricPlayer() {
               <div className="mt-8 flex flex-col gap-2">
                 {((a as number[]) ?? [0, 1, 2, 3]).map((oi, pos) => (
                   <div key={oi} className="flex items-center gap-4 rounded-xl border border-zinc-200 px-4 py-3">
-                    <span className="font-mono text-[13px] text-zinc-400">{pos + 1}</span>
+                    <span className="font-mono text-[13px] text-zinc-500">{pos + 1}</span>
                     <span className="flex-1 text-[15px]">{q.opts[oi]}</span>
                     <IconButton icon={ChevronUp} label="Move up" disabled={pos === 0} onClick={() => move(pos, -1)} />
                     <IconButton icon={ChevronDown} label="Move down" disabled={pos === 3} onClick={() => move(pos, 1)} />
@@ -77,7 +77,7 @@ export function PsychometricPlayer() {
         <Button icon={ArrowLeft} disabled={cur === 0} onClick={() => setCur(cur - 1)}>
           <span className="max-sm:hidden">Previous</span>
         </Button>
-        <span className="mx-auto text-xs text-zinc-400">Answers save automatically</span>
+        <span className="mx-auto text-xs text-zinc-500">Answers save automatically</span>
         {cur < SOSIE_Q.length - 1 ? (
           <Button variant="primary" iconRight={ArrowRight} onClick={() => setCur(cur + 1)}>
             Next

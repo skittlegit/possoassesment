@@ -66,7 +66,7 @@ export function Access({ id }: { id: string }) {
                   </Td>
                   <Td>{r}</Td>
                   <Td className="text-zinc-500">{o}</Td>
-                  <Td>{r === "Client viewer" ? <span className="text-zinc-400">Optional</span> : <Badge tone="ok">Enforced</Badge>}</Td>
+                  <Td>{r === "Client viewer" ? <span className="text-zinc-500">Optional</span> : <Badge tone="ok">Enforced</Badge>}</Td>
                   <Td>
                     <RowActions
                       items={[

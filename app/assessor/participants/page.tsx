@@ -46,7 +46,7 @@ export default function AssessorParticipants() {
                       <Avatar initials={p.initials} size="sm" />
                       <div>
                         <RowLink href={`/assessor/participants/${p.id}`}>{p.name}</RowLink>
-                        <div className="font-mono text-[11px] text-zinc-400">{p.id}</div>
+                        <div className="font-mono text-[11px] text-zinc-500">{p.id}</div>
                       </div>
                     </div>
                   </Td>

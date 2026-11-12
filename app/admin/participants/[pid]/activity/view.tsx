@@ -22,7 +22,7 @@ export function ParticipantActivity({ pid }: { pid: string }) {
     <Panel className="divide-y divide-zinc-100">
       {events.map(([t, who, what]) => (
         <div key={t} className="grid grid-cols-[120px_1fr] gap-6 px-4 py-3 text-[13.5px]">
-          <span className="font-mono text-xs text-zinc-400">{t}</span>
+          <span className="font-mono text-xs text-zinc-500">{t}</span>
           <span>
             <span className="font-medium">{who}</span> <span className="text-zinc-600">· {what}</span>
           </span>

@@ -71,7 +71,7 @@ export default function ParticipantDirectory() {
           <option value="overdue">Overdue</option>
           <option value="invited">Invited</option>
         </Select>
-        <span className="ml-auto font-mono text-xs text-zinc-400">{rows.length} participants</span>
+        <span className="ml-auto font-mono text-xs text-zinc-500">{rows.length} participants</span>
       </div>
       <Panel>
         <Table minWidth={920}>

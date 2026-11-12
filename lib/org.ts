@@ -1,7 +1,7 @@
 /* Tenant-level mock data: clients, engagements, rosters, staff, flags and activity. */
 
 import { COMPETENCIES, type CompetencyId } from "./data";
-import { PEOPLE, type Person } from "./scoring";
+import { PEOPLE, seeded, type Person } from "./scoring";
 
 export type Client = {
   id: string;
@@ -81,11 +81,6 @@ const LAST = ["Joshi", "Siddiqui", "Menon", "Bhat", "Kapoor", "Rao", "Shaikh", "
 const FNS = ["Operations", "Sales", "Finance", "Projects", "HR", "Supply Chain", "Quality"];
 const LOCS = ["Mumbai", "Pune", "Chennai", "Bengaluru", "Delhi", "Hyderabad"];
 const PREFIX: Record<string, string> = { northwind: "NW", kestrel: "KB", sagar: "SL", trident: "TH", deloitte: "DI" };
-
-function seeded(i: number) {
-  const x = Math.sin(i * 9301 + 49297) * 233280;
-  return x - Math.floor(x);
-}
 
 function generateRoster(e: Engagement, offset: number): Member[] {
   const count = Math.min(e.n, 16);

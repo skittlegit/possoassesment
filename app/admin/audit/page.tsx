@@ -32,7 +32,7 @@ export default function Audit() {
             </option>
           ))}
         </Select>
-        <span className="ml-auto flex items-center gap-1.5 font-mono text-xs text-zinc-400">
+        <span className="ml-auto flex items-center gap-1.5 font-mono text-xs text-zinc-500">
           <Lock className="size-3" /> Immutable
         </span>
       </div>

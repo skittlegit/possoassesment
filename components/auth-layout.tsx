@@ -22,7 +22,7 @@ export function AuthPage({ icon, eyebrow, title, description, form, note, aside 
 
 export function OrDivider() {
   return (
-    <div className="flex items-center gap-3 font-mono text-[10.5px] uppercase tracking-wider text-zinc-400">
+    <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-wider text-zinc-500">
       <span className="h-px flex-1 bg-zinc-200" />
       or
       <span className="h-px flex-1 bg-zinc-200" />

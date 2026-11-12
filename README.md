@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PossoBuild Assess
 
-## Getting Started
+A clickable prototype of an assessment-centre platform. It has three areas:
 
-First, run the development server:
+- **Participant portal** (`/portal`): take the assessments, book live sessions, see the schedule and results.
+- **Assessor workspace** (`/assessor`): scoring queue, live sessions, AI-score review and calibration.
+- **Admin console** (`/admin`): clients, engagements, participants, weights, scoring rules, reports and the audit log.
+
+There is no backend. All data is mock data in [`lib/`](lib/), and anything you change in the app (answers, bookings, weights) lives in memory and resets when the page reloads. There is no sign-in: the login pages go straight through, and the account menu switches between the three roles.
+
+## Run it
+
+Requires Node 26.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript check |
+| `npm test` | Unit tests (Vitest) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Where things are
 
-## Learn More
+| Path | Contents |
+| --- | --- |
+| `app/(site)` | Landing page, staff login, help, and `/extras` (features beyond the requirements) |
+| `app/portal` | Participant portal. `(focus)/attempt/[tool]` holds the full-screen assessment players |
+| `app/assessor` | Assessor workspace |
+| `app/admin` | Admin console |
+| `components/ui.tsx` | Shared UI kit: buttons, tables, dialogs, menus, form controls |
+| `components/player.tsx` | Shared parts of the assessment players, including timers and auto-submit |
+| `lib/data.ts` | Tools, competencies and assessment content |
+| `lib/org.ts` | Clients, engagements, rosters, staff, calibration flags and activity |
+| `lib/scoring.ts` | Weights matrix, composite score and bands. Tested in `lib/scoring.test.ts` |
+| `docs/suggestions.md` | Behaviours from the HTML prototype that are not built yet |
 
-To learn more about Next.js, take a look at the following resources:
+## The demo story
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The main thread is one engagement, the Junior Managers Assessment Centre (Cohort 3), followed through one participant, Ananya Rao (`P-1241`). She is the only participant with tool-level scores, so the weights preview and the "evidence by tool" section of the report use her data. Other participants have composite scores only.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Scoring
 
-## Deploy on Vercel
+Each competency score is a weighted average of the tools that measure it, re-weighted over the tools that have actually been scored. The overall score is the mean of the competency scores. Bands: Strength from 4.00, Meets from 3.25, Developing from 2.75, Development need below that.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Next.js version
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This project runs on a recent Next.js with breaking changes from earlier versions. Read [AGENTS.md](AGENTS.md) and the guides in `node_modules/next/dist/docs/` before changing framework-level code.

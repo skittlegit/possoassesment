@@ -4,7 +4,7 @@ import { Lock, TrendingUp, TriangleAlert, Zap } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Sparkline } from "@/components/charts";
-import { PlayerBar, QuestionMeta, Timer, useCountdown } from "@/components/player";
+import { PlayerBar, QuestionMeta, Timer, useToolTimer } from "@/components/player";
 import { useApp } from "@/components/providers";
 import { Button, cn } from "@/components/ui";
 import { SIM, tool } from "@/lib/data";
@@ -34,7 +34,7 @@ export function SimPlayer() {
   const router = useRouter();
   const { toast, completeTool } = useApp();
   const t = tool("sim")!;
-  const secs = useCountdown(2140);
+  const secs = useToolTimer("sim", 2140, !practice);
   const [q, setQ] = useState(1);
   const [lev, setLev] = useState<Record<string, number>>(() => Object.fromEntries(SIM.levers.map((l) => [l.id, l.v])));
   const [hist, setHist] = useState<Hist>({ out: [4900, 5050, 5200], cost: [4460, 4410, 4380], mor: [60, 61, 62], nps: [61, 59, 58] });
@@ -68,7 +68,7 @@ export function SimPlayer() {
       <div className="mx-auto w-full max-w-6xl px-5 pb-24 pt-8">
         <div className="mb-8 flex flex-wrap items-center gap-2">
           {["Practice", "Q1", "Q2", "Q3", "Q4"].map((n, i) => (
-            <span key={n} className={cn("flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11.5px]", i < cur ? "bg-zinc-100 text-zinc-500" : i === cur ? "bg-zinc-950 text-white" : "text-zinc-400 ring-1 ring-inset ring-zinc-200")}>
+            <span key={n} className={cn("flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11.5px]", i < cur ? "bg-zinc-100 text-zinc-500" : i === cur ? "bg-zinc-950 text-white" : "text-zinc-500 ring-1 ring-inset ring-zinc-200")}>
               {i < cur && <Lock className="size-3" />}
               {n}
             </span>
@@ -88,7 +88,7 @@ export function SimPlayer() {
                   {k.name} · {k.unit}
                 </QuestionMeta>
                 <div className="tabular mt-2 text-[26px] font-semibold tracking-tight">{fmt[id](cv)}</div>
-                <div className={cn("tabular font-mono text-xs", Math.abs(d) < 0.3 ? "text-zinc-400" : good ? "text-emerald-700" : "text-red-600")}>
+                <div className={cn("tabular font-mono text-xs", Math.abs(d) < 0.3 ? "text-zinc-500" : good ? "text-emerald-700" : "text-red-600")}>
                   → {fmt[id](pv)} ({d > 0 ? "+" : ""}
                   {d.toFixed(1)}%)
                 </div>

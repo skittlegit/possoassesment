@@ -74,12 +74,12 @@ export function Branding({ id }: { id: string }) {
       </div>
 
       <div className="xl:sticky xl:top-36">
-        <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-400">Live preview · sign-in page</div>
+        <div className="mb-2 font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-500">Live preview · sign-in page</div>
         <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-[0_20px_50px_-20px_rgba(0,0,0,0.25)]">
           <div className="flex items-center gap-2 border-b border-zinc-100 bg-zinc-50 px-4 py-2">
             <span className="size-2 rounded-full bg-zinc-300" />
             <span className="size-2 rounded-full bg-zinc-300" />
-            <span className="mx-auto font-mono text-[11px] text-zinc-400">{c.domain}</span>
+            <span className="mx-auto font-mono text-[11px] text-zinc-500">{c.domain}</span>
           </div>
           <div className="grid min-h-80 grid-cols-2">
             <div className="flex flex-col justify-between p-6 text-white" style={{ background: color }}>
@@ -97,11 +97,11 @@ export function Branding({ id }: { id: string }) {
             <div className="flex flex-col p-6">
               <div className="font-semibold">Sign in</div>
               <div className="mt-1 text-xs text-zinc-500">Use the email your invitation was sent to.</div>
-              <div className="mt-4 flex h-8 items-center rounded-md border border-zinc-200 px-2.5 text-xs text-zinc-400">name@{id}.com</div>
+              <div className="mt-4 flex h-8 items-center rounded-md border border-zinc-200 px-2.5 text-xs text-zinc-500">name@{id}.com</div>
               <div className="mt-2 grid h-8 place-items-center rounded-md text-xs font-medium text-white" style={{ background: color }}>
                 Send sign-in code
               </div>
-              <div className="mt-auto flex items-center gap-1.5 pt-6 text-[11px] text-zinc-400">
+              <div className="mt-auto flex items-center gap-1.5 pt-6 text-[11px] text-zinc-500">
                 Powered by <Logo className="origin-left scale-75 text-zinc-500" />
               </div>
             </div>

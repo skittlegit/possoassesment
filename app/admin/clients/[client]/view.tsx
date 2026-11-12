@@ -76,7 +76,7 @@ export function ClientOverview({ id }: { id: string }) {
                 <div className="text-[13.5px] font-medium">{n}</div>
                 <div className="text-xs text-zinc-500">{r}</div>
               </div>
-              <span className="text-xs text-zinc-400">{k}</span>
+              <span className="text-xs text-zinc-500">{k}</span>
             </div>
           ))}
         </Panel>

@@ -92,7 +92,7 @@ function BulkUpload({ open, onClose }: { open: boolean; onClose: () => void }) {
         <>
           <div className="mb-4 flex flex-wrap gap-2">
             <Badge tone="ok" dot>
-              30 valid
+              29 valid
             </Badge>
             <Badge tone="bad" dot>
               2 need fixing
@@ -101,12 +101,12 @@ function BulkUpload({ open, onClose }: { open: boolean; onClose: () => void }) {
           </div>
           <div className="divide-y divide-zinc-100 rounded-lg border border-zinc-200 text-[13px]">
             <div className="flex items-center gap-3 px-3 py-2">
-              <span className="w-8 font-mono text-xs text-zinc-400">12</span>
+              <span className="w-8 font-mono text-xs text-zinc-500">12</span>
               <span className="flex-1">Karan Malhotra · email missing</span>
-              <Input className="h-8 w-48" placeholder="Add email" />
+              <Input className="h-8 w-48" placeholder="Add email" aria-label="Email for Karan Malhotra" />
             </div>
             <div className="flex items-center gap-3 px-3 py-2">
-              <span className="w-8 font-mono text-xs text-zinc-400">27</span>
+              <span className="w-8 font-mono text-xs text-zinc-500">27</span>
               <span className="flex-1">Ayesha Khan · unexpected email domain</span>
               {allowed ? (
                 <Badge tone="ok">
@@ -119,7 +119,7 @@ function BulkUpload({ open, onClose }: { open: boolean; onClose: () => void }) {
               )}
             </div>
             <div className="flex items-center gap-3 px-3 py-2 text-zinc-500">
-              <span className="w-8 font-mono text-xs text-zinc-400">31</span>
+              <span className="w-8 font-mono text-xs text-zinc-500">31</span>
               <span className="flex-1">Rohan Mehta · already in this cohort</span>
               Skipped
             </div>
@@ -150,9 +150,16 @@ export function EngagementParticipants({ eng }: { eng: string }) {
   const [fn, setFn] = useState("");
   const [st, setSt] = useState("");
   const [sel, setSel] = useState<Set<string>>(new Set());
+  // Changing a filter clears the selection, so bulk actions only ever apply to rows that are on screen.
+  const filter = (apply: () => void) => {
+    apply();
+    setSel(new Set());
+  };
   const [bulk, setBulk] = useState(false);
   const fns = useMemo(() => [...new Set(ROSTERS[eng].map((p) => p.fn))], [eng]);
   const rows = roster.filter((p) => (!q || (p.name + p.email).toLowerCase().includes(q.toLowerCase())) && (!fn || p.fn === fn) && (!st || p.status === st));
+  const allShown = rows.length > 0 && rows.every((p) => sel.has(p.id));
+  const toggleAll = (on: boolean) => setSel(on ? new Set(rows.map((p) => p.id)) : new Set());
   const toggle = (id: string) =>
     setSel((s) => {
       const n = new Set(s);
@@ -166,15 +173,15 @@ export function EngagementParticipants({ eng }: { eng: string }) {
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="relative w-64">
           <Search className="absolute left-2.5 top-2.5 size-4 text-zinc-400" />
-          <Input className="pl-8" placeholder="Search name or email" value={q} onChange={(e) => setQ(e.target.value)} />
+          <Input className="pl-8" placeholder="Search name or email" aria-label="Search name or email" value={q} onChange={(e) => filter(() => setQ(e.target.value))} />
         </div>
-        <Select className="w-40" value={fn} onChange={(e) => setFn(e.target.value)}>
+        <Select className="w-40" aria-label="Function" value={fn} onChange={(e) => filter(() => setFn(e.target.value))}>
           <option value="">All functions</option>
           {fns.map((f) => (
             <option key={f}>{f}</option>
           ))}
         </Select>
-        <Select className="w-36" value={st} onChange={(e) => setSt(e.target.value)}>
+        <Select className="w-36" aria-label="Status" value={st} onChange={(e) => filter(() => setSt(e.target.value))}>
           <option value="">All statuses</option>
           <option value="complete">Completed</option>
           <option value="progress">In progress</option>
@@ -217,7 +224,7 @@ export function EngagementParticipants({ eng }: { eng: string }) {
             </>
           ) : (
             <>
-              <Button size="sm" icon={Download} onClick={() => toast(`Exported ${roster.length} rows`)}>
+              <Button size="sm" icon={Download} onClick={() => toast(`Exported ${rows.length} rows`)}>
                 Export
               </Button>
               <Button size="sm" icon={Plus} onClick={() => setAdding(true)}>
@@ -233,7 +240,7 @@ export function EngagementParticipants({ eng }: { eng: string }) {
       <Panel>
         {/* The header row is hidden when the table turns into cards on phones, so select-all moves here. */}
         <label className="flex items-center gap-2.5 border-b border-zinc-100 px-4 py-3 text-[13px] text-zinc-600 sm:hidden">
-          <input type="checkbox" className="size-4" checked={sel.size === roster.length && roster.length > 0} onChange={(e) => setSel(e.target.checked ? new Set(roster.map((p) => p.id)) : new Set())} />
+          <input type="checkbox" className="size-4" checked={allShown} onChange={(e) => toggleAll(e.target.checked)} />
           Select all
         </label>
         <Table minWidth={920}>
@@ -241,7 +248,7 @@ export function EngagementParticipants({ eng }: { eng: string }) {
             <tr>
               <Th className="w-10">
                 <label className="-m-1.5 inline-grid p-1.5">
-                  <input type="checkbox" aria-label="Select all" className="size-4" checked={sel.size === roster.length && roster.length > 0} onChange={(e) => setSel(e.target.checked ? new Set(roster.map((p) => p.id)) : new Set())} />
+                  <input type="checkbox" aria-label="Select all" className="size-4" checked={allShown} onChange={(e) => toggleAll(e.target.checked)} />
                 </label>
               </Th>
               <Th>Participant</Th>

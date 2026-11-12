@@ -44,7 +44,7 @@ export function StageTrack({ stage }: { stage: Stage }) {
       {STAGES.map((s, i) => (
         <li key={s.id}>
           <div className={cn("h-1 rounded-full", i < idx ? "bg-zinc-900" : i === idx ? "bg-accent" : "bg-zinc-200")} />
-          <div className={cn("mt-2 text-[11px] leading-tight sm:text-[12px]", i === idx ? "font-medium text-zinc-950" : i < idx ? "text-zinc-600" : "text-zinc-400")}>{s.label}</div>
+          <div className={cn("mt-2 text-[11px] leading-tight sm:text-[12px]", i === idx ? "font-medium text-zinc-950" : i < idx ? "text-zinc-600" : "text-zinc-500")}>{s.label}</div>
         </li>
       ))}
     </ol>
@@ -77,7 +77,7 @@ export function ActivityFeed({ items, compact }: { items: Activity[]; compact?: 
           <div className="min-w-0 flex-1 text-[13px] leading-relaxed">
             <span className="font-medium">{e.who}</span> <span className="text-zinc-600">{e.text}</span>
             {e.target && <span className="text-zinc-900"> · {e.target}</span>}
-            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-zinc-500">
               <span className="font-mono">{e.t}</span>
               {!compact && <Badge tone={e.type === "exception" ? "warn" : "outline"}>{ACTIVITY_LABEL[e.type]}</Badge>}
               {e.diff && (

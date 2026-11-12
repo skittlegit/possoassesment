@@ -115,7 +115,7 @@ export function WrittenReview({ id }: { id: string }) {
             {view === "response" &&
               (isCase ? (
                 <article className="mx-auto max-w-2xl px-6 py-7 text-[15px] leading-[1.8] text-zinc-700 [&_p]:mb-4">
-                  <div className="mb-5 font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-400">Part B · Memo · 412 words</div>
+                  <div className="mb-5 font-mono text-[11px] uppercase tracking-[0.08em] text-zinc-500">Part B · Memo · 412 words</div>
                   <h2 className="mb-3 text-lg font-semibold leading-snug text-zinc-950">Recommendation: recovering RMX output after the mixer breakdown</h2>
                   <p>
                     <b className="text-zinc-950">Situation.</b> Losing one mixer at Kolkata RMX-1 cuts our weekly capacity by about 30%, putting the 1,000 m³ committed to Kolkata Metro and Skyline Builders at risk.
@@ -146,7 +146,7 @@ export function WrittenReview({ id }: { id: string }) {
                   <p>
                     <b className="text-zinc-950">Bringing the team along.</b> I will brief both shift teams together, explain why we are prioritising Metro, and ask the supervisors to propose how to run the night shift safely.
                   </p>
-                  <p className="font-mono text-xs text-zinc-400">Attachment · recovery_plan_capacity.xlsx · 48 KB</p>
+                  <p className="font-mono text-xs text-zinc-500">Attachment · recovery_plan_capacity.xlsx · 48 KB</p>
                 </article>
               ) : (
                 <div className="overflow-x-auto">
@@ -163,7 +163,7 @@ export function WrittenReview({ id }: { id: string }) {
                     <tbody>
                       {IB_ROWS.map(([n, t, p, k, a, i]) => (
                         <tr key={n} className="border-b border-zinc-100 align-top last:border-0">
-                          <td className="py-2.5 pl-5 pr-3 font-mono text-xs text-zinc-400">{n}</td>
+                          <td className="py-2.5 pl-5 pr-3 font-mono text-xs text-zinc-500">{n}</td>
                           <td className="px-3 py-2.5 font-medium">{t}</td>
                           <td className="px-3 py-2.5">
                             <span className={cn("inline-grid h-5 w-6 place-items-center rounded font-mono text-[11px] font-bold", PRIO[p])}>{p}</span>
@@ -227,7 +227,7 @@ export function WrittenReview({ id }: { id: string }) {
             ["12 Oct, 09:02", "Draft started by Meera Iyer"],
           ].map(([t, x]) => (
             <div key={t} className="flex gap-4 py-2.5">
-              <span className="w-24 font-mono text-xs text-zinc-400">{t}</span>
+              <span className="w-24 font-mono text-xs text-zinc-500">{t}</span>
               {x}
             </div>
           ))}

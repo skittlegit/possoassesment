@@ -32,7 +32,7 @@ export default function Competencies() {
             {COMPETENCIES.map((c) => (
               <Tr key={c.id} href={`/admin/library/competencies/${c.id}`}>
                 <Td className="whitespace-nowrap">
-                  <span className="mr-2 font-mono text-xs text-zinc-400">{c.id}</span>
+                  <span className="mr-2 font-mono text-xs text-zinc-500">{c.id}</span>
                   <RowLink href={`/admin/library/competencies/${c.id}`}>{c.name}</RowLink>
                 </Td>
                 <Td className="max-w-md truncate text-zinc-500">{c.def}</Td>
@@ -46,12 +46,12 @@ export default function Competencies() {
               </Tr>
             ))}
             <Tr>
-              <Td className="whitespace-nowrap text-zinc-400">
+              <Td className="whitespace-nowrap text-zinc-500">
                 <span className="mr-2 font-mono text-xs">CF</span>Customer Focus
               </Td>
-              <Td className="text-zinc-400">Retired in v2. Kept for historical reports.</Td>
-              <Td className="tabular text-right text-zinc-400">3</Td>
-              <Td className="tabular text-right text-zinc-400">0</Td>
+              <Td className="text-zinc-500">Retired in v2. Kept for historical reports.</Td>
+              <Td className="tabular text-right text-zinc-500">3</Td>
+              <Td className="tabular text-right text-zinc-500">0</Td>
               <Td>
                 <Badge tone="outline">Retired</Badge>
               </Td>
